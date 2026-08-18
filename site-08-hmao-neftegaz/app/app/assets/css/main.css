@@ -1,0 +1,278 @@
+:root {
+  --bg: #EEF3F6;
+  --ink: #10202B;
+  --accent: #E8961E;
+  --accent-2: #3C6E8F;
+  --muted: #5E7180;
+  --surface: #FFFFFF;
+  --line: #D3DEE4;
+  --maxw: 1180px;
+  --pad: clamp(18px, 5vw, 60px);
+  --display: 'Playfair Display', Georgia, serif;
+  --sans: 'Manrope', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --shadow: 0 2px 12px rgba(16,32,43,.06);
+  --shadow-hover: 0 8px 24px rgba(16,32,43,.10);
+  /* нижний отступ мобильной панели действий: не меньше 12px, на iPhone — по вырезу */
+  --mcta-safe: max(12px, env(safe-area-inset-bottom));
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
+a { color: inherit; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 700; line-height: 1.2; }
+p { margin: 0; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding-inline: var(--pad); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; box-shadow: var(--shadow); transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease; }
+.card:hover { box-shadow: var(--shadow-hover), 0 14px 26px -14px rgba(232,150,30,.45); border-color: var(--accent); transform: translateY(-3px); }
+.section { padding-block: clamp(44px, 6vw, 84px); }
+.section-head { max-width: 760px; margin-bottom: clamp(28px, 4vw, 40px); }
+.eyebrow { color: var(--accent-2); font-weight: 700; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; font-family: var(--sans); }
+.section-head h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); margin-top: 10px; }
+.section-head p { margin-top: 14px; color: var(--muted); font-size: 1rem; max-width: 64ch; }
+.prose { max-width: 74ch; }
+/* Ссылки внутри текста: раньше три ссылки в /documents/ были покрашены инлайново
+   в var(--accent) — 2,13:1 к фону. Здесь --accent-2 (4,92:1) + подчёркивание,
+   чтобы ссылка отличалась от текста не одним лишь цветом (WCAG 1.4.1). */
+.prose p a, .prose li a { color: var(--accent-2); text-decoration: underline; text-underline-offset: 3px; }
+.prose p a:hover, .prose li a:hover { color: var(--ink); }
+.prose p + p, .prose h3 + p, .prose ul + p, .prose p + h3, .prose p + ul { margin-top: 18px; }
+.prose ul { margin: 0; padding-left: 22px; }
+.prose li + li { margin-top: 8px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #10202B; font-weight: 700; padding: 14px 26px; border: none; border-radius: 4px; cursor: pointer; font-family: var(--sans); font-size: .95rem; text-decoration: none; }
+.btn:hover { background: #f0a94a; }
+.crumbs { font-size: .82rem; color: var(--muted); padding-block: 18px; display: flex; gap: 6px; flex-wrap: wrap; }
+.crumbs a { text-decoration: none; }
+.crumbs a:hover { color: var(--accent-2); }
+.faq__item { border-bottom: 1px solid var(--line); padding: 18px 0; }
+/* min-height: тап-таргет строки вопроса был ~26px — теперь не меньше 44px */
+.faq__item summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 44px; }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-2);
+  background-color: #fff;
+  background-image: linear-gradient(var(--accent-2), var(--accent-2)), linear-gradient(var(--accent-2), var(--accent-2));
+  background-size: 10px 1.5px, 1.5px 10px;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  transition: border-color .2s ease, background-image .2s ease, background-size .2s ease;
+}
+/* раскрытое состояние: янтарная ЗАЛИВКА кружка + ледяное кольцо + чернильный минус.
+   Раньше и кольцо, и штрихи были var(--accent) на белом — 2,38:1, ниже порога 3:1
+   для индикаторов состояния (WCAG 1.4.11). Теперь граница индикатора = --accent-2
+   (4,92:1), штрих = --ink на янтаре (6,97:1), а само состояние читается ещё и формой
+   (плюс → минус), то есть не только цветом (1.4.1). */
+.faq__item[open] summary::after {
+  border-color: var(--accent-2);
+  background-color: var(--accent);
+  background-image: linear-gradient(var(--ink), var(--ink)), linear-gradient(var(--ink), var(--ink));
+  background-size: 10px 1.5px, 0px 10px;
+}
+.faq__item p { margin-top: 12px; color: var(--muted); font-size: .92rem; animation: faq-reveal .16s ease; }
+@keyframes faq-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.nav { position: sticky; top: 0; z-index: 20; background: rgba(238,243,246,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.nav__row { display: flex; justify-content: space-between; align-items: center; height: 76px; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 1.1rem; text-decoration: none; color: var(--accent-2); }
+.nav__links { display: flex; gap: 24px; font-size: .88rem; font-weight: 600; }
+.nav__links a { text-decoration: none; }
+/* hover раньше был var(--accent): янтарный текст на ледяном фоне даёт 2,13:1 — ниже
+   порога 4,5:1 (WCAG 1.4.3). --accent-2 на том же фоне = 4,92:1 */
+.nav__links a:hover { color: var(--accent-2); }
+.footer { border-top: 1px solid var(--line); padding-block: 30px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: .85rem; margin-top: 40px; }
+@media (max-width: 760px) { .nav__links { display: none; } }
+
+/* --- визуальный апгрейд (волна полировки) — «лёд и пламя»: круглый значок на стыке
+   ледяного контура и янтарной заливки, единственный кольцевой бейдж в сети */
+.card-icon { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--accent-2); background: linear-gradient(135deg, #fff 45%, rgba(232,150,30,.14) 100%); color: var(--accent); flex-shrink: 0; }
+.card-icon svg { width: 22px; height: 22px; display: block; }
+
+/* Волна 16 (структурное расхождение). Отсюда удалён компонентный словарь, общий
+   с остальной сетью и больше не используемый ни одной страницей сайта:
+   `.stat-bar*` (полоса «цифр» под hero), `.marquee*` (бегущая строка),
+   `.keysy*` (сетка «примеров задач») и `.glow-stage` (прожектор под сеткой
+   карточек hero). Мёртвый CSS не оставляется «на будущее»: он попадает в бандл
+   и в следующей волне обязательно кем-то переиспользуется — то есть возвращает
+   ровно тот шаблон, от которого сайт уходил. Место витрин заняли таблицы:
+   `.sched`/`.rt`/`.tbl` живут в scoped-стилях своих компонентов и страниц. */
+
+/* доступность: визуально скрытые, но доступные для скринридеров подписи полей форм */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* доступность: skip-link для клавиатурной навигации — скрыт, появляется по фокусу */
+.skip-link { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--accent); color: var(--ink); padding: 12px 20px; font-weight: 700; text-decoration: none; border-radius: 4px; }
+.skip-link:focus { left: 8px; top: 8px; }
+
+/* доступность: видимый фокус для клавиатурной навигации везде (не только мышью).
+   Кольцо было var(--accent): янтарь на ледяном фоне даёт 2,13:1 — ниже порога 3:1
+   для индикаторов фокуса (WCAG 1.4.11), и полностью исчезал на янтарной .btn.
+   var(--ink) даёт 14,86:1 на --bg и 6,97:1 поверх янтарной кнопки. */
+a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+/* #main-content фокусируется программно (skip-link) — рамка вокруг всей страницы
+   не нужна, достаточно того, что фокус реально туда переехал */
+#main-content:focus { outline: none; }
+
+/* якоря не должны уезжать под липкую шапку (высота ряда 76px) */
+section[id], #tablo, #main-content { scroll-margin-top: 92px; }
+
+/* --- мобильное меню: нативный <details>, без единой строки JS ------------------ */
+.nav__mobile { display: none; position: relative; }
+.nav__burger {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 8px 4px;
+  font-family: var(--sans); font-weight: 700; font-size: .88rem;
+  color: var(--ink); cursor: pointer; list-style: none;
+}
+.nav__burger::-webkit-details-marker { display: none; }
+.nav__burger-icon {
+  position: relative; display: block; width: 22px; height: 2px;
+  background: var(--ink); border-radius: 2px;
+}
+.nav__burger-icon::before, .nav__burger-icon::after {
+  content: ""; position: absolute; left: 0; width: 22px; height: 2px;
+  background: var(--ink); border-radius: 2px;
+}
+.nav__burger-icon::before { top: -7px; }
+.nav__burger-icon::after { top: 7px; }
+.nav__mobile[open] .nav__burger-icon { background: transparent; }
+.nav__mobile[open] .nav__burger-icon::before { top: 0; transform: rotate(45deg); }
+.nav__mobile[open] .nav__burger-icon::after { top: 0; transform: rotate(-45deg); }
+.nav__panel {
+  position: absolute; top: 100%; right: 0;
+  min-width: 232px;
+  display: flex; flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--accent);
+  border-radius: 4px;
+  box-shadow: var(--shadow-hover);
+  padding: 6px;
+  margin-top: 6px;
+  /* на низком экране (альбомная ориентация) меню не должно уходить под панель действий */
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+}
+.nav__panel a {
+  display: flex; align-items: center;
+  min-height: 44px; padding: 8px 12px;
+  font-size: .92rem; font-weight: 600; text-decoration: none;
+  border-radius: 4px;
+}
+.nav__panel a + a { border-top: 1px solid var(--line); }
+.nav__panel a:hover { color: var(--accent-2); }
+
+/* --- мобильная панель действий (sticky CTA) ------------------------------------ */
+.mcta { display: none; }
+
+@media (max-width: 760px) {
+  /* растягиваем на всю высоту ряда шапки, чтобы top:100% у панели совпал
+     с нижней границей шапки, а не обрывался на 10px выше неё */
+  .nav__mobile { display: flex; align-items: center; align-self: stretch; }
+
+  .mcta {
+    display: flex;
+    gap: 10px;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 40;
+    padding: 10px var(--pad) var(--mcta-safe);
+    background: rgba(238,243,246,.97);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 20px rgba(16,32,43,.12);
+  }
+  .mcta__btn {
+    flex: 1 1 0;
+    min-width: 44px;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: .95rem;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background .18s ease, border-color .18s ease;
+  }
+  .mcta__icon { width: 18px; height: 18px; flex-shrink: 0; }
+  /* янтарная заливка + чернильный текст = 6,97:1 (как у .btn по всему сайту) */
+  .mcta__btn--order { background: var(--accent); color: var(--ink); border: 1px solid var(--accent); }
+  .mcta__btn--order:hover { background: #f0a94a; }
+  /* тёмно-синяя заливка + белый текст = 14,86:1 */
+  .mcta__btn--call { background: var(--ink); color: var(--surface); border: 1px solid var(--ink); }
+  .mcta__btn--call:hover { background: #1D3B4D; border-color: #1D3B4D; }
+
+  /* футер не должен оказаться под панелью: высота панели = 10 (верх) + 48 (кнопка)
+     + var(--mcta-safe) (низ) + 1 (граница) = 59px + safe; берём +10px запаса */
+  body { padding-bottom: calc(69px + var(--mcta-safe)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mcta__btn { transition: none; }
+}
+
+/* ======================= Волна 13-D: объём и подсветка =========================
+
+   Глобальный механизм, оставшийся после волны 16: `[data-tilt]` — 3D-наклон
+   карточки с бликом. Анимирует ТОЛЬКО transform и opacity. Применяется к трём
+   карточкам ступеней на главной и к карточкам направлений в хабе — то есть там,
+   где элемент действительно кликабелен, а не «для оживления блока».
+
+   Отдельно про плотность янтаря. У сайта светлая палитра, и волна 12 уже вычищала
+   ровно этот класс дефектов: --muted (#5E7180) на белом = 5,07:1 при пороге 4,5:1 —
+   запас всего 0,57. Поэтому ни одно свечение НЕ кладётся поверх текста:
+   и блик, и подсветка уходят под содержимое (z-index:-1 + isolation), а их пиковая
+   плотность ограничена 12% (под такой вуалью --muted держит 4,60:1). Вся «сила»
+   эффекта вынесена ЗА карточку — во внешнее янтарное свечение, где текста нет.
+   -------------------------------------------------------------------------------- */
+
+/* --- 3D-наклон карточки (JS: composables/useCardTilt.ts) --- */
+[data-tilt] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+/* блик: двигается ТОЛЬКО через translate3d, появляется ТОЛЬКО через opacity */
+[data-tilt]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -50%;
+  top: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(232,150,30,.12), rgba(232,150,30,.05) 46%, transparent 72%);
+  opacity: 0;
+  transform: translate3d(var(--glare-x, 0%), var(--glare-y, 0%), 0);
+  transition: opacity .22s ease;
+}
+/* пока карточка наклоняется, transform не должен «догонять» курсор через transition */
+[data-tilt].is-tilting {
+  transition: box-shadow .18s ease, border-color .18s ease;
+  border-color: var(--accent);
+  box-shadow: var(--shadow-hover), 0 18px 40px -18px rgba(232,150,30,.7);
+  will-change: transform;
+}
+[data-tilt].is-tilting::after { opacity: 1; }
+/* значок/пиктограмма карточки слегка выходит вперёд — тот же жест, что и наклон */
+[data-tilt] .card-icon,
+[data-tilt] > svg { transition: transform .22s ease; }
+[data-tilt].is-tilting .card-icon,
+[data-tilt].is-tilting > svg { transform: scale(1.08); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tilt]::after { display: none; }
+  [data-tilt] .card-icon,
+  [data-tilt] > svg { transition: none; }
+}

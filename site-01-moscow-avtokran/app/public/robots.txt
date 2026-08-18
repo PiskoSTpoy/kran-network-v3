@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://moskran-servis.ru/sitemap.xml

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://site-07-ekb-gusenichnyi.example/sitemap.xml

@@ -1,0 +1,993 @@
+:root {
+  --bg: #1A1A1A;
+  --ink: #F2F0EA;
+  --accent: #F5A623;
+  --accent-2: #6B7280;
+  --line: #3A3A3A;
+  --surface: #232323;
+  --maxw: 1180px;
+  --pad: clamp(18px, 5vw, 60px);
+  --sans: 'Roboto Condensed', Arial Narrow, sans-serif;
+}
+* { box-sizing: border-box; }
+/* --- фокус-кольцо: единое для всех интерактивных элементов, кроме тех, у кого уже есть свой видимый индикатор фокуса --- */
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+/* Цель skip-link — контейнер, а не управляющий элемент: фокус нужен для порядка
+   табуляции и озвучки, но кольцо вокруг всей страницы только сбивает с толку. */
+#main-content:focus, #main-content:focus-visible { outline: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+/* Волна 35: honeypot-поле формы заявки — скрыто от зрячих пользователей визуально
+   (off-screen, не display:none/type=hidden — так простые боты его не пропускают)
+   и от скринридеров (aria-hidden на обёртке в разметке), но остаётся в DOM. */
+.hp-field { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.skip-link { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--accent); color: #1A1A1A; padding: 12px 20px; font-weight: 900; text-decoration: none; text-transform: uppercase; }
+.skip-link:focus { left: 8px; top: 8px; }
+html, body { margin: 0; padding: 0; }
+/* Якорь не должен приземляться под липкую шапку (70px + 3px рамка).
+   Для h2 статей суммарный отступ остаётся прежним: 76 + 20 = 96px, как в Волне 11. */
+html { scroll-padding-top: 76px; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
+a { color: inherit; }
+h1, h2, h3 { margin: 0; font-family: var(--sans); font-weight: 900; line-height: 1.1; text-transform: uppercase; letter-spacing: .01em; }
+p { margin: 0; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding-inline: var(--pad); }
+.box { background: var(--surface); border: 2px solid var(--line); }
+.section { padding-block: clamp(44px, 6vw, 84px); }
+.section-head { max-width: 760px; margin-bottom: clamp(28px, 4vw, 40px); }
+.eyebrow { color: var(--accent); font-weight: 700; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
+.section-head h2 { font-size: clamp(1.5rem, 3.2vw, 2.2rem); margin-top: 10px; }
+.section-head p { margin-top: 14px; color: #B8B5AC; font-size: 1rem; max-width: 64ch; text-transform: none; }
+.prose { max-width: 74ch; }
+.prose p + p, .prose h3 + p, .prose ul + p, .prose p + h3, .prose p + ul { margin-top: 18px; }
+.prose ul { margin: 0; padding-left: 22px; }
+.prose li + li { margin-top: 8px; }
+.prose p, .prose li { color: #D8D5CC; }
+.btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #1A1A1A; font-weight: 900; padding: 13px 24px; border: none; cursor: pointer; font-family: var(--sans); font-size: .95rem; text-decoration: none; text-transform: uppercase; letter-spacing: .02em; }
+.btn:hover { background: #ffb84d; }
+.crumbs { font-size: .8rem; color: #9AA0A6; padding-block: 18px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+/* без подчёркивания ссылка в крошках визуально не отличалась от текущего раздела —
+   опознать её можно было только наведением (WCAG 1.4.1) */
+.crumbs a { text-decoration: underline; text-underline-offset: 3px; padding-block: 4px; }
+.crumbs a:hover { color: var(--accent); }
+.nav { position: sticky; top: 0; z-index: 20; background: rgba(26,26,26,.96); border-bottom: 3px solid var(--accent); }
+.nav__row { display: flex; justify-content: space-between; align-items: center; height: 70px; }
+.brand { font-weight: 900; font-size: 1rem; text-decoration: none; text-transform: uppercase; letter-spacing: .02em; }
+.brand span { color: var(--accent); }
+.nav__links { display: flex; gap: 24px; font-size: .86rem; font-weight: 700; text-transform: uppercase; }
+.nav__links a { text-decoration: none; }
+.nav__links a:hover { color: var(--accent); }
+.footer { border-top: 3px solid var(--accent); padding-block: 26px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; color: #9AA0A6; font-size: .84rem; }
+/* тап-таргет ссылки в футере был 21.5px по высоте (WCAG 2.5.8 требует 24) */
+.footer a { display: inline-block; padding-block: 6px; }
+@media (max-width: 760px) { .nav__links { display: none; } }
+
+.calc { padding: 24px; display: grid; gap: 14px; max-width: 460px; }
+.calc__field { display: grid; gap: 6px; }
+.calc__field label { font-size: .8rem; color: #9AA0A6; font-weight: 700; text-transform: uppercase; }
+/* граница поля ввода — --accent-2 вместо --line: 3.6:1 к фону против 1.5:1 (WCAG 1.4.11) */
+.calc__field select { background: var(--bg); border: 2px solid var(--accent-2); color: var(--ink); padding: 10px 12px; font-family: inherit; font-size: .9rem; }
+.calc__checkbox { display: flex; align-items: center; gap: 10px; font-size: .84rem; }
+.calc__checkbox input { width: 17px; height: 17px; }
+.calc__note { font-size: .8rem; background: var(--bg); border-left: 3px solid var(--accent); padding: 12px 14px; color: #D8D5CC; }
+.calc__result { border-top: 2px dashed var(--line); padding-top: 14px; }
+.calc__result-label { display: block; font-size: .72rem; color: #9AA0A6; text-transform: uppercase; }
+.calc__result b { display: block; font-size: 1.7rem; color: var(--accent); margin-top: 6px; }
+
+/* --- визард калькулятора: пошаговый прогресс, вопросы, кнопки-варианты --- */
+.calc__progress { display: flex; gap: 6px; }
+.calc__progress-step { flex: 1; height: 4px; background: var(--line); transition: background .18s ease; }
+.calc__progress-step.is-active, .calc__progress-step.is-done { background: var(--accent); }
+.calc__progress-label { font-size: .74rem; color: #9AA0A6; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.calc__step { display: none; }
+.calc__step.is-active { display: grid; gap: 14px; animation: calc-step-in .18s ease; }
+@keyframes calc-step-in { from { opacity: 0; transform: translateX(6px); } to { opacity: 1; transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .calc__step.is-active { animation: none; } }
+.calc__question { display: block; font-size: .92rem; font-weight: 700; }
+.calc__options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.calc__option { display: grid; gap: 5px; text-align: left; background: var(--bg); border: 2px solid var(--accent-2); color: var(--ink); padding: 14px 14px; min-height: 44px; font-family: inherit; cursor: pointer; transition: border-color .14s ease, background .14s ease, transform .14s ease; }
+/* :focus-visible больше не глушит outline — глобальное фокус-кольцо остаётся видимым (WCAG 2.4.7) */
+.calc__option:hover, .calc__option:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+.calc__option.is-selected { border-color: var(--accent); background: var(--accent); }
+.calc__option.is-selected .calc__option-title, .calc__option.is-selected .calc__option-sub { color: #1A1A1A; }
+.calc__option-title { font-weight: 900; text-transform: uppercase; font-size: .9rem; }
+.calc__option-sub { font-size: .78rem; color: #9AA0A6; }
+.calc__option.is-selected .calc__option-sub { color: #3a2f10; }
+.calc__back, .calc__restart { background: none; border: none; color: #9AA0A6; font-family: inherit; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; cursor: pointer; padding: 4px 0; justify-self: start; }
+.calc__back:hover, .calc__restart:hover { color: var(--accent); }
+.calc__step3-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+.calc__cta { justify-self: start; }
+@media (max-width: 420px) { .calc__options { grid-template-columns: 1fr; } }
+
+.uslugi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--line); }
+.uslugi-card { display: block; text-decoration: none; padding: 26px; background: var(--surface); }
+.uslugi-card h3 { margin-top: 14px; font-size: 1.05rem; }
+.uslugi-card p { margin-top: 10px; color: #B8B5AC; font-size: .88rem; text-transform: none; }
+@media (max-width: 800px) {
+  .uslugi-grid { grid-template-columns: 1fr; }
+}
+
+/* «Примеры задач» — иллюстративные сценарии */
+.keysy-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; background: var(--line); }
+.keysy-card { display: block; text-decoration: none; padding: 26px; background: var(--surface); }
+.keysy-card__tag { color: var(--accent); font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.keysy-card h2, .keysy-card h3 { margin-top: 10px; font-size: 1.05rem; }
+@media (max-width: 800px) { .keysy-grid { grid-template-columns: 1fr; } }
+
+/* Волна 23 — «Парк техники»: карточка модели. Квадратный бейдж класса техники
+   (жёсткая рамка, без скруглений) вместо иконки — читается как маркировка на
+   борту машины, а не как декоративная метка. */
+/* Волна 24 — третья модель (башенный кран): сетка растёт с 2 до 3 колонок,
+   тот же приём, что .uslugi-grid (repeat(3, 1fr)) — не новый паттерн, а
+   переиспользование уже принятого в design-code этого сайта. */
+.park-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--line); margin-top: clamp(20px, 3vw, 32px); }
+.park-card { display: block; text-decoration: none; padding: 26px; background: var(--surface); position: relative; }
+.park-card__type { display: inline-block; border: 2px solid var(--accent); color: var(--accent); font-size: .72rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; }
+.park-card h2 { font-size: 1.2rem; margin-top: 14px; text-transform: none; }
+.park-card__spec { display: block; margin-top: 8px; color: var(--ink); font-size: .92rem; font-weight: 700; }
+.park-card__note { margin-top: 10px; color: #B8B5AC; font-size: .86rem; text-transform: none; }
+@media (max-width: 980px) { .park-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 620px) { .park-grid { grid-template-columns: 1fr; } }
+
+/* --- визуальный апгрейд (волна полировки, по образцу site-01/02/03/kran365) --- */
+
+/* hover-полиш в духе промышленной маркировки: жёсткое кольцо-акцент вместо мягкой тени,
+   лёгкий подъём + подсветка — без скруглений и без блюра, честно грубо, как трафарет на контейнере */
+.uslugi-card, .route-card, .box, .park-card { position: relative; transition: transform .14s ease, box-shadow .14s ease, filter .14s ease; }
+a.route-card:hover, .box:hover {
+  transform: translateY(-3px);
+  box-shadow: inset 0 0 0 2px var(--accent), 0 10px 0 0 rgba(0,0,0,.35);
+  filter: brightness(1.06);
+}
+
+/* Волна 19 — uslugi-card: портовый hazard-hover вместо мягкого подъёма.
+   Карточка не «всплывает», а сдвигается против жёсткой тени-дубля сигнального
+   цвета — как смещённый оттиск трафарета на контейнере. Без blur, без filter.
+   Волна 23 — park-card использует тот же приём (см. .park-grid выше). */
+a.uslugi-card:hover, a.uslugi-card:focus-visible,
+a.park-card:hover, a.park-card:focus-visible {
+  transform: translate(-5px, -5px);
+  box-shadow: 8px 8px 0 0 var(--accent), inset 0 0 0 2px var(--bg);
+}
+
+/* монолайн-иконки в квадратной акцентной рамке — стенсил-бейдж */
+.card-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 2px solid var(--accent); color: var(--accent); flex-shrink: 0; }
+.card-icon svg { width: 20px; height: 20px; display: block; }
+
+/* --- hero-иллюстрация: гусеничный кран поднимает контейнер на фоне портового крана ---
+   чистая line-art/силуэт-графика на токенах сайта, не фото и не имитация реального объекта */
+.hero-illustration { margin-top: clamp(28px, 5vw, 52px); border-top: 2px solid var(--line); padding-top: clamp(20px, 3vw, 32px); }
+.hero-illustration__svg { width: 100%; height: auto; max-height: 380px; display: block; }
+.i-bg-crane line { stroke: var(--ink); stroke-width: 2.5; opacity: .14; fill: none; }
+.i-water { stroke: var(--accent-2); stroke-width: 2; opacity: .35; fill: none; animation: i-water-flow 3.2s linear infinite; }
+@keyframes i-water-flow { to { stroke-dashoffset: -64; } }
+@media (prefers-reduced-motion: reduce) { .i-water { animation: none; } }
+.i-quay { stroke: var(--accent); stroke-width: 4; }
+.i-cont-a { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.i-cont-accent { fill: var(--accent); stroke: var(--accent); stroke-width: 2; }
+.i-cont-outline { fill: none; stroke: var(--accent); stroke-width: 3; }
+.i-corr { stroke: var(--line); stroke-width: 1; opacity: .65; }
+.i-corr-strong { stroke: var(--line); stroke-width: 1.5; opacity: .85; }
+.i-corr-dark { stroke: var(--bg); stroke-width: 1; opacity: .55; }
+.i-corr-dark-strong { stroke: var(--bg); stroke-width: 1.5; opacity: .75; }
+.i-track { fill: var(--surface); stroke: var(--accent); stroke-width: 3; }
+.i-track-tick { stroke: var(--line); stroke-width: 1.5; }
+.i-cw { fill: var(--line); stroke: var(--accent-2); stroke-width: 2; }
+.i-cab { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5; }
+.i-window { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+.i-pin { fill: var(--accent); }
+.i-boom { stroke: var(--ink); stroke-width: 2.2; }
+.i-cable { stroke: var(--accent); stroke-width: 2; fill: none; }
+.i-load { fill: var(--accent); stroke: var(--ink); stroke-width: 2; }
+@media (max-width: 760px) { .hero-illustration__svg { max-height: 260px; } }
+
+/* лёгкий transform-only "3D"-параллакс от курсора/скролла — включается только в enhance.js,
+   когда JS отключает параллакс (reduced-motion), transform просто не выставляется, никакого CLS */
+.hero-illustration__svg { will-change: transform; }
+
+/* --- Волна 11: reading-progress + ToC + related-posts на статьях блога --- */
+
+/* Reading-progress: тонкая полоса вверху, transform:scaleX по прогрессу.
+   По умолчанию скрыта — показывается когда JS выставит .js на <html> (progressive enhancement). */
+.reading-progress { display: none; }
+html.js .reading-progress {
+  display: block;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 40;
+  background: transparent;
+  pointer-events: none;
+}
+.reading-progress__bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform .08s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress__bar { transition: none; }
+}
+
+/* Article shell: сетка article + опциональный ToC-сайдбар на десктопе */
+.article-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  padding-top: 8px;
+  padding-bottom: 8px;
+  align-items: start;
+}
+.article-shell:not(:has(.toc--desktop)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.article-shell__article {
+  padding: 24px 0 40px;
+  max-width: 74ch;
+}
+.article-shell__h1 {
+  font-size: clamp(1.6rem, 3.6vw, 2.3rem);
+  margin: 14px 0 8px;
+}
+.article-shell__byline {
+  color: #9AA0A6;
+  font-size: .86rem;
+  margin-bottom: 28px;
+}
+/* 20px + scroll-padding-top:76px у html = те же 96px суммарного отступа, что в Волне 11 */
+.article-shell__article h2 { margin: 36px 0 16px; scroll-margin-top: 20px; }
+
+/* ToC — desktop sticky сайдбар */
+.toc--desktop {
+  position: sticky;
+  top: 96px;
+  align-self: start;
+  padding: 18px 16px;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  font-size: .84rem;
+  max-height: calc(100vh - 120px);
+  overflow: auto;
+}
+.toc__title {
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-size: .74rem;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.toc__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.toc__list a {
+  display: block;
+  text-decoration: none;
+  color: #B8B5AC;
+  border-left: 2px solid transparent;
+  /* вертикальный padding 7px вместо 4px: тап-таргет ≈31px против 25px (WCAG 2.5.8) */
+  padding: 7px 0 7px 10px;
+  line-height: 1.3;
+  transition: color .14s ease, border-color .14s ease;
+}
+.toc__list a:hover { color: var(--ink); border-left-color: var(--line); }
+.toc__list a.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  font-weight: 700;
+}
+
+/* ToC — mobile <details> внутри статьи (по умолчанию виден только на мобильном) */
+.toc--mobile {
+  display: none;
+  margin: 0 0 28px;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  padding: 14px 16px;
+}
+.toc--mobile summary {
+  cursor: pointer;
+  font-weight: 700;
+  text-transform: none;
+  font-size: .88rem;
+  list-style: none;
+}
+.toc--mobile summary::-webkit-details-marker { display: none; }
+.toc--mobile summary::before {
+  content: "▸ ";
+  color: var(--accent);
+  display: inline-block;
+  transition: transform .14s ease;
+}
+.toc--mobile[open] summary::before { content: "▾ "; }
+.toc--mobile .toc__list { margin-top: 12px; }
+
+@media (max-width: 960px) {
+  .article-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .toc--desktop { display: none; }
+  .toc--mobile { display: block; }
+}
+
+/* Related posts */
+.related-posts { padding-top: 8px; }
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.related-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  text-decoration: none;
+  gap: 10px;
+  transition: transform .14s ease, box-shadow .14s ease, filter .14s ease;
+}
+.related-card__tag {
+  color: var(--accent);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.related-card__title {
+  font-size: 1rem;
+  text-transform: none;
+  margin: 0;
+}
+.related-card__desc {
+  color: #B8B5AC;
+  font-size: .88rem;
+  text-transform: none;
+  margin: 0;
+  flex: 1;
+}
+.related-card__more {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: .84rem;
+  margin-top: auto;
+}
+@media (max-width: 900px) { .related-grid { grid-template-columns: 1fr; } }
+
+/* --- Волна 10: scroll-reveal (IntersectionObserver, fade+translateY, once) --- */
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; }
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ============================================================
+   Волна 12: мобильная закреплённая панель действий + мобильное меню
+   Дизайн-код «портовый утилитарный»: 0 скруглений, толстые рамки,
+   жёсткая тень без блюра, Roboto Condensed 900 капсом.
+   ============================================================ */
+
+/* Высота панели = кнопка 48px + верхняя рамка 3px + нижний отступ
+   max(12px, safe-area) — тем же выражением компенсируем футер. */
+.mcta { display: none; }
+
+@media (max-width: 760px) {
+  :root { --mcta-h: calc(51px + max(12px, env(safe-area-inset-bottom))); }
+  /* футер не должен уезжать под панель */
+  body { padding-bottom: var(--mcta-h); }
+  /* при переходе по якорю и при табуляции к нижним элементам браузер
+     не должен подставлять их ровно под панель */
+  html { scroll-padding-bottom: var(--mcta-h); }
+
+  .mcta {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 2px;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 60;
+    background: var(--line);
+    border-top: 3px solid var(--accent);
+    box-shadow: 0 -6px 0 0 rgba(0, 0, 0, .35);
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .mcta__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 8px;
+    font-family: var(--sans);
+    font-weight: 900;
+    font-size: clamp(.78rem, 3.4vw, .9rem);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color .14s ease;
+  }
+  .mcta__btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .mcta__btn--order { background: var(--accent); color: #1A1A1A; }
+  .mcta__btn--order:hover, .mcta__btn--order:active { background: #ffb84d; }
+  .mcta__btn--call { background: var(--surface); color: var(--ink); }
+  .mcta__btn--call:hover, .mcta__btn--call:active { background: var(--line); }
+  /* фокус-кольцо внутрь: 3px наружу у fixed-панели срезался бы краем экрана */
+  .mcta__btn:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
+  .mcta__btn--order:focus-visible { outline-color: #1A1A1A; }
+}
+
+/* Мобильное меню: <details> работает без JS, <summary> — нативная кнопка
+   с состоянием expanded и клавиатурой из коробки. */
+.nav__mobile { display: none; }
+@media (max-width: 760px) {
+  .nav__row { position: relative; }
+  .nav__mobile { display: block; }
+  .nav__mobile-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 2px;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 900;
+    font-size: .86rem;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .nav__mobile-btn::-webkit-details-marker { display: none; }
+  .nav__mobile-btn:hover { color: var(--accent); }
+  /* три полосы «трафаретом»: центральная — псевдоэлементами сверху и снизу */
+  .nav__mobile-bars {
+    position: relative;
+    display: block;
+    width: 22px; height: 3px;
+    background: var(--accent);
+  }
+  .nav__mobile-bars::before,
+  .nav__mobile-bars::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 22px; height: 3px;
+    background: var(--accent);
+  }
+  .nav__mobile-bars::before { top: -7px; }
+  .nav__mobile-bars::after { top: 7px; }
+  .nav__mobile[open] .nav__mobile-bars { background: transparent; }
+  .nav__mobile[open] .nav__mobile-bars::before { top: 0; }
+  .nav__mobile[open] .nav__mobile-bars::after { top: 0; width: 12px; }
+
+  .nav__mobile-panel {
+    position: absolute;
+    top: 100%;
+    right: var(--pad);
+    margin-top: 3px;
+    min-width: 232px;
+    display: grid;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    box-shadow: 0 10px 0 0 rgba(0, 0, 0, .35);
+    z-index: 30;
+  }
+  .nav__mobile-panel a {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 11px 18px;
+    border-bottom: 2px solid var(--line);
+    font-size: .88rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .nav__mobile-panel a:last-child { border-bottom: none; color: var(--accent); }
+  .nav__mobile-panel a:hover { background: var(--bg); color: var(--accent); }
+  .nav__mobile-panel a[aria-current="page"] {
+    color: var(--accent);
+    box-shadow: inset 3px 0 0 0 var(--accent);
+  }
+}
+
+/* Уменьшённое движение: ни одна новая сущность Волны 12 не анимируется,
+   плюс закрываем ранее незащищённые transform-переходы существующих карточек. */
+@media (prefers-reduced-motion: reduce) {
+  .mcta__btn { transition: none; }
+  .uslugi-card, .route-card, .box, .related-card, .calc__option, .toc__list a { transition: none; }
+  a.uslugi-card:hover, a.uslugi-card:focus-visible, a.route-card:hover, .box:hover,
+  .calc__option:hover, .calc__option:focus-visible { transform: none; }
+}
+
+/* =========================================================================
+   Волна 14 (дедупликация сети): справочная таблица допусков и врезка-факт.
+   Дизайн-код «портовый утилитарный»: 0 скруглений, рамки 2px, шапка капсом.
+   ========================================================================= */
+.spec-wrap { overflow-x: auto; border: 2px solid var(--line); margin-top: 24px; }
+.spec-table { width: 100%; min-width: 700px; border-collapse: collapse; font-size: .92rem; }
+.spec-table caption { text-align: left; padding: 14px 16px; color: #B8B5AC; font-size: .82rem; border-bottom: 2px solid var(--line); }
+.spec-table th, .spec-table td { text-align: left; padding: 13px 16px; border-bottom: 2px solid var(--line); vertical-align: top; }
+.spec-table thead th { background: var(--surface); color: var(--accent); text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; font-weight: 900; }
+.spec-table tbody th { color: var(--ink); font-weight: 700; }
+.spec-table tbody td { color: #D8D5CC; }
+.spec-table tbody tr:last-child th, .spec-table tbody tr:last-child td { border-bottom: none; }
+.spec-table tbody tr:hover th, .spec-table tbody tr:hover td { background: #262626; }
+@media (max-width: 760px) { .spec-table { min-width: 620px; font-size: .86rem; } }
+
+/* Врезка с одним проверяемым фактом — визуально ближе к предупреждающей
+   маркировке на технике, чем к обычной карточке .box. */
+.callout { background: var(--surface); border-left: 5px solid var(--accent); padding: 18px 22px; margin-top: 24px; }
+.callout p { color: #D8D5CC; }
+.callout p + p { margin-top: 12px; }
+.callout__label { display: block; color: var(--accent); font-weight: 900; text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; margin-bottom: 8px; }
+/* --- Волна 20: единый блок «Источники, проверено» -----------------------
+   Раньше — приглушённый абзац прозы без рамки (.sources-note, теперь снят).
+   Задача блока та же, что у .fact-plate/.passport: жёсткая грань, ни одного
+   скругления, «заклёпка»-маркер вместо генерик-иконки. Ссылки остаются
+   приглушёнными (это справочный, не навигационный список), но рамка и
+   заголовок делают источники узнаваемым структурным блоком, а не мелким
+   текстом внизу страницы. */
+.sources {
+  position: relative;
+  margin-top: clamp(28px, 4vw, 40px);
+  max-width: 82ch;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  padding: 16px 20px 18px;
+}
+.sources::before {
+  content: "";
+  position: absolute; top: 6px; left: 6px;
+  width: 5px; height: 5px;
+  background: var(--accent-2);
+}
+.sources__head {
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  font-size: .76rem;
+  color: var(--accent);
+}
+.sources__list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; }
+.sources__list li { position: relative; padding-left: 14px; font-size: .84rem; color: #D8D5CC; }
+.sources__list li::before {
+  content: "";
+  position: absolute; left: 0; top: .6em;
+  width: 5px; height: 5px;
+  background: var(--accent-2);
+}
+.sources__list a { color: #B8B5AC; text-decoration: underline; text-underline-offset: 3px; }
+.sources__list a:hover { color: var(--accent); }
+.sources__more, .sources__note { margin-top: 12px; font-size: .8rem; color: #9AA0A6; }
+.sources__more a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.sources__more a:hover { color: #ffb84d; }
+
+/* =========================================================================
+   Волна 16 — структурное расхождение: сайт-календарь.
+   Новый компонентный словарь вместо hero/stat-bar/trust-bar/marquee/steps:
+   виджет статуса, годовая полоса, паспорт плеча, справочный список
+   «вопрос — ответ», нумерованный чек-лист, карточка маршрута.
+   Дизайн-код прежний: 0 скруглений, рамки 2–3px, Roboto Condensed капсом.
+   ========================================================================= */
+
+/* Первый экран: сначала данные, потом текст. */
+.today { padding-block: clamp(24px, 4vw, 44px) 0; }
+.today__copy { margin-top: clamp(28px, 4vw, 44px); }
+.today__copy h1 { font-size: clamp(1.6rem, 3.6vw, 2.5rem); max-width: 24ch; }
+.today__copy .prose { margin-top: 18px; }
+.today__copy .prose + .prose { margin-top: 14px; }
+
+/* --- Виджет «статус ограничений на сегодня» ---------------------------- */
+/* Левая полоса цветом состояния = первое, что видит человек. Состояния:
+   spring — жёсткий лимит, summer — по погоде, clear — свободно, stale — не сверено. */
+.status-panel {
+  background: var(--surface);
+  border: 3px solid var(--line);
+  border-left-width: 10px;
+  padding: clamp(18px, 3vw, 28px);
+}
+.status-panel[data-state="spring"] { border-left-color: var(--accent); }
+.status-panel[data-state="summer"] { border-left-color: #C98A1E; }
+.status-panel[data-state="clear"]  { border-left-color: #6B7280; }
+.status-panel[data-state="stale"]  { border-left-color: var(--ink); }
+.status-panel__head {
+  display: flex; flex-wrap: wrap; gap: 6px 18px;
+  align-items: baseline; justify-content: space-between;
+  border-bottom: 2px solid var(--line); padding-bottom: 10px;
+}
+.status-panel__today { font-weight: 900; text-transform: uppercase; letter-spacing: .06em; font-size: .84rem; }
+.status-panel__src { font-size: .76rem; color: #9AA0A6; text-transform: uppercase; letter-spacing: .04em; }
+.status-panel__headline {
+  margin-top: 16px;
+  font-size: clamp(1.15rem, 2.6vw, 1.7rem);
+  font-weight: 900; text-transform: uppercase; line-height: 1.15;
+  color: var(--accent);
+}
+.status-panel[data-state="clear"] .status-panel__headline { color: var(--ink); }
+.status-panel__limit { margin-top: 10px; font-size: 1rem; color: var(--ink); font-weight: 700; }
+.status-panel__detail { margin-top: 8px; color: #D8D5CC; font-size: .92rem; max-width: 68ch; }
+.status-panel__foot { margin-top: 14px; font-size: .78rem; color: #9AA0A6; max-width: 72ch; }
+.status-panel__foot a { color: #B8B5AC; }
+.status-panel__foot a:hover { color: var(--accent); }
+
+/* =========================================================================
+   Волна 19 — hazard-стенсил индикатор статуса + честная плашка фактов.
+   Задача: показать «действует / не действует» с первого взгляда, не только
+   текстом, но БЕЗ generic красного/зелёного кружка — вместо него стенсил-
+   плашка (гранёный «знак», как на промышленной таре) со штриховкой сигнальной
+   ленты для активных состояний и плоской/штрихованной заливкой для
+   спокойных/неподтверждённых. ========================================== */
+.status-panel__top { display: flex; gap: 18px; align-items: flex-start; }
+.status-panel__top-text { flex: 1; min-width: 0; }
+.status-panel__top .status-panel__head { border-bottom: none; padding-bottom: 0; }
+
+/* Гранёная стенсил-плашка: восьмиугольный «знак» без единого скругления —
+   форма сама по себе читается как предупреждающий знак, до всякого цвета. */
+.status-flag {
+  --flag-a: var(--accent-2);
+  --flag-b: var(--bg);
+  --flag-fg: var(--bg);
+  flex-shrink: 0;
+  width: clamp(60px, 8vw, 84px);
+  aspect-ratio: 1;
+  clip-path: polygon(20% 0, 80% 0, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0 80%, 0 20%);
+  border: 3px solid var(--bg);
+  outline: 2px solid var(--flag-a);
+  outline-offset: -2px;
+  background: var(--flag-a);
+  display: grid;
+  place-items: center;
+}
+.status-flag::after {
+  content: "";
+  font-family: var(--sans);
+  font-weight: 900;
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+  line-height: 1;
+  color: var(--flag-fg);
+}
+/* spring / summer — сигнальная лента: диагональная штриховка = «действует».
+   Разный цвет полос сохраняет уже принятое различие весна/лето. */
+.status-panel[data-state="spring"] .status-flag,
+.status-panel[data-state="summer"] .status-flag {
+  --flag-fg: var(--bg);
+  background: repeating-linear-gradient(45deg, var(--flag-a) 0 11px, var(--bg) 11px 22px);
+}
+.status-panel[data-state="spring"] .status-flag { --flag-a: var(--accent); }
+.status-panel[data-state="spring"] .status-flag::after { content: "!"; }
+.status-panel[data-state="summer"] .status-flag { --flag-a: #C98A1E; }
+.status-panel[data-state="summer"] .status-flag::after { content: "!"; font-size: clamp(1.5rem, 3.4vw, 2rem); }
+/* clear — плоская заливка без штриховки: предупреждать не о чем */
+.status-panel[data-state="clear"] .status-flag { --flag-a: var(--accent-2); --flag-fg: var(--bg); }
+.status-panel[data-state="clear"] .status-flag::after { content: "—"; }
+/* stale — перекрёстная штриховка «не сверено», приглушённая, не сигнальная */
+.status-panel[data-state="stale"] .status-flag {
+  --flag-fg: var(--ink);
+  background:
+    repeating-linear-gradient(45deg, transparent 0 9px, rgba(242,240,234,.22) 9px 10px),
+    repeating-linear-gradient(-45deg, transparent 0 9px, rgba(242,240,234,.22) 9px 10px),
+    var(--surface);
+  outline-color: var(--line);
+}
+.status-panel[data-state="stale"] .status-flag::after { content: "?"; }
+
+/* Текстовые штампы-состояния — реальный текст (не только цвет/иконка, WCAG 1.4.1),
+   переключаются чистым CSS по [data-state], поэтому клиентский пересчёт status.js
+   их подхватывает без единой строчки JS. */
+.status-panel__state { margin-top: 10px; }
+.status-panel__badge {
+  display: none;
+  font-weight: 900; text-transform: uppercase; letter-spacing: .05em;
+  font-size: .74rem; padding: 4px 10px;
+  border: 2px solid currentColor;
+}
+.status-panel[data-state="spring"] .status-panel__badge--spring,
+.status-panel[data-state="summer"] .status-panel__badge--summer,
+.status-panel[data-state="clear"] .status-panel__badge--clear,
+.status-panel[data-state="stale"] .status-panel__badge--stale {
+  display: inline-block;
+}
+.status-panel__badge--spring { color: var(--bg); background: var(--accent); border-color: var(--bg); }
+.status-panel__badge--summer { color: var(--bg); background: #C98A1E; border-color: var(--bg); }
+/* Волна 29 (a11y-аудит): было color: var(--accent-2) — #6B7280 на var(--surface) даёт 3.25:1,
+   а это 11.84px/700 (мелкий текст, bold 900 не дотягивает до порога «крупного» в 18.66px) —
+   провал WCAG 1.4.3 (нужно 4.5:1). "Clear" — самое частое состояние виджета (7 из 12 месяцев,
+   см. season-logic.js), поэтому баг не крайний случай. #9AA0A6 — тот же приглушённый серый,
+   что уже используют .status-panel__src/.crumbs/.yearline__regime по сайту, даёт 5.95:1. */
+.status-panel__badge--clear { color: #9AA0A6; background: transparent; }
+.status-panel__badge--stale { color: var(--ink); background: transparent; border-style: dashed; }
+
+@media (max-width: 480px) {
+  .status-panel__top { gap: 12px; }
+  .status-flag { width: 52px; }
+  .status-flag::after { font-size: 1.4rem; }
+}
+
+/* --- Честная плашка фактов: только то, что реально считается на странице ---
+   Дата проверки статуса и число маршрутов на контроле (4 карточки ниже) —
+   никакого выдуманного бизнес-масштаба. Вид — заклёпанная промышленная
+   табличка: жёсткие грани, засечки-«заклёпки» по углам через ::before/::after. */
+.fact-plate {
+  margin-top: clamp(16px, 2.4vw, 24px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: var(--line);
+  border: 2px solid var(--line);
+}
+.fact-plate__item {
+  position: relative;
+  background: var(--surface);
+  padding: 14px 16px 16px;
+}
+.fact-plate__item::before {
+  content: "";
+  position: absolute; top: 6px; left: 6px;
+  width: 5px; height: 5px;
+  background: var(--accent-2);
+}
+.fact-plate__num { display: block; font-size: clamp(1.1rem, 2.4vw, 1.5rem); font-weight: 900; color: var(--accent); line-height: 1.1; }
+.fact-plate__label { display: block; margin-top: 4px; font-size: .74rem; color: #9AA0A6; text-transform: uppercase; letter-spacing: .03em; }
+@media (max-width: 640px) {
+  .fact-plate { grid-template-columns: 1fr; }
+}
+
+/* --- Годовая полоса-таймлайн ------------------------------------------- */
+/* Список, а не картинка: читается скринридером и индексируется.
+   На узком экране горизонтальная прокрутка внутри себя, страница не едет. */
+.yearline {
+  list-style: none; margin: 22px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(12, minmax(74px, 1fr));
+  gap: 2px; background: var(--line); border: 2px solid var(--line);
+  overflow-x: auto;
+}
+.yearline__cell {
+  background: var(--surface); padding: 12px 8px 10px;
+  border-top: 5px solid var(--accent-2);
+  display: grid; gap: 4px; align-content: start;
+}
+.yearline__cell--spring, .yearline__cell--mixed { border-top-color: var(--accent); }
+.yearline__cell--summer { border-top-color: #C98A1E; }
+.yearline__month { font-size: .76rem; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; }
+.yearline__regime { font-size: .7rem; color: #9AA0A6; text-transform: uppercase; letter-spacing: .02em; }
+.yearline__cell.is-now { background: #2C2A24; box-shadow: inset 0 0 0 2px var(--accent); }
+.yearline__cell.is-now .yearline__month { color: var(--accent); }
+.yearline__legend { margin-top: 10px; font-size: .76rem; color: #9AA0A6; }
+.yearline__key { display: inline-block; width: 16px; height: 5px; vertical-align: middle; }
+.yearline__key--clear { background: var(--accent-2); }
+.yearline__key--mixed, .yearline__key--spring { background: var(--accent); }
+.yearline__key--summer { background: #C98A1E; }
+@media (max-width: 900px) {
+  .yearline { grid-template-columns: repeat(6, minmax(80px, 1fr)); }
+}
+@media (max-width: 480px) {
+  .yearline { grid-template-columns: repeat(3, minmax(90px, 1fr)); }
+}
+
+/* --- Паспорт плеча / ограничения (описательный список) ------------------ */
+.passport {
+  margin: 26px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px;
+  background: var(--line); border: 2px solid var(--line);
+}
+.passport > div { background: var(--surface); padding: 14px 16px; }
+.passport dt {
+  font-size: .72rem; font-weight: 900; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--accent);
+}
+.passport dd { margin: 6px 0 0; color: #D8D5CC; font-size: .92rem; }
+.passport--limit { grid-template-columns: 1fr; }
+.passport--limit > div { display: grid; grid-template-columns: minmax(160px, 34%) 1fr; gap: 4px 18px; align-items: baseline; }
+.passport--limit dd { margin: 0; }
+@media (max-width: 760px) {
+  .passport { grid-template-columns: 1fr; }
+  .passport--limit > div { grid-template-columns: 1fr; }
+}
+
+/* --- Справочный список «вопрос — ответ» вместо аккордеона --------------- */
+/* Ответ виден сразу: меньше кликов человеку и корректная видимость
+   контента для разметки FAQPage без раскрытия. */
+.qa { margin: 0; padding: 0; max-width: 82ch; }
+.qa dt {
+  margin-top: 26px; padding-left: 16px;
+  border-left: 5px solid var(--accent);
+  font-weight: 900; text-transform: uppercase; font-size: .95rem; line-height: 1.25;
+}
+.qa dt:first-child { margin-top: 0; }
+.qa dd { margin: 10px 0 0 21px; color: #D8D5CC; font-size: .93rem; }
+.qa dd a { color: var(--accent); }
+
+/* --- Нумерованный чек-лист «что уточняем до выезда» --------------------- */
+.checklist { list-style: none; margin: 0; padding: 0; counter-reset: chk; max-width: 82ch; }
+.checklist li {
+  counter-increment: chk;
+  position: relative;
+  padding: 14px 0 14px 54px;
+  border-bottom: 2px solid var(--line);
+  color: #D8D5CC; font-size: .93rem;
+}
+.checklist li:first-child { border-top: 2px solid var(--line); }
+.checklist li::before {
+  content: counter(chk, decimal-leading-zero);
+  position: absolute; left: 0; top: 12px;
+  font-weight: 900; font-size: 1.05rem; color: var(--accent); letter-spacing: .04em;
+}
+.checklist li b { color: var(--ink); }
+.checklist li a { color: var(--accent); }
+
+/* --- Волна 19: line-art-схема маршрута (трал / съезд на грунтовку / мост) ---
+   Визуальный якорь между таблицей пределов и карточками плеч: та же
+   line-art-техника токенов, что у портовой иллюстрации, но в hazard-языке —
+   диагональная штриховка (та же SVG-паттерн-лента, что у .status-flag),
+   жёсткие линии, 0 скруглений. Оба знака берут числа из season-logic.js. */
+.route-scheme { margin-top: clamp(24px, 4vw, 40px); border-top: 2px solid var(--line); padding-top: clamp(18px, 3vw, 28px); }
+.route-scheme__svg { width: 100%; height: auto; max-height: 300px; display: block; }
+.rs-hazard-bg { fill: var(--bg); }
+.rs-hazard-fg { fill: var(--accent); }
+.rs-ground-bg { fill: var(--surface); }
+.rs-ground-line { stroke: var(--line); stroke-width: 2; }
+.rs-road { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.rs-centerline { stroke: var(--accent-2); stroke-width: 3; opacity: .6; fill: none; }
+.rs-cab { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5; }
+.rs-window { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+.rs-hitch { stroke: var(--ink); stroke-width: 3; }
+.rs-bed { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.rs-corr { stroke: var(--bg); stroke-width: 1.5; opacity: .55; }
+.rs-load { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.rs-load-corr { stroke: var(--line); stroke-width: 1; opacity: .75; }
+.rs-wheel { fill: var(--line); stroke: var(--ink); stroke-width: 2; }
+.rs-hub { fill: var(--bg); }
+.rs-fork { stroke: var(--accent-2); stroke-width: 3; stroke-dasharray: 10 8; fill: none; }
+.rs-ground { stroke: var(--line); stroke-width: 2; }
+.rs-stem { stroke: var(--line); stroke-width: 2; stroke-dasharray: 4 4; fill: none; }
+.rs-sign { fill: var(--surface); stroke: url(#rsHazard); stroke-width: 8; }
+.rs-sign-text { fill: var(--ink); font-family: var(--sans); font-weight: 900; text-anchor: middle; text-transform: uppercase; font-size: 22px; }
+.rs-sign-text--sub { font-size: 10px; fill: #B8B5AC; font-weight: 700; }
+.rs-post { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5; }
+.rs-beam { fill: var(--surface); stroke: var(--accent); stroke-width: 3; }
+.rs-brace { stroke: var(--accent); stroke-width: 4; stroke-dasharray: 14 8; fill: none; }
+.rs-arrow { stroke: var(--ink); stroke-width: 3; fill: none; }
+.route-scheme__cap { margin-top: 14px; font-size: .84rem; color: #9AA0A6; max-width: 88ch; }
+@media (max-width: 760px) { .route-scheme__svg { max-height: 220px; } }
+
+/* --- Карточка маршрута -------------------------------------------------- */
+.route-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; background: var(--line); }
+.route-card { display: block; text-decoration: none; padding: 24px 26px 26px; background: var(--surface); }
+.route-card__limit {
+  display: inline-block; background: var(--accent); color: #1A1A1A;
+  font-size: .72rem; font-weight: 900; letter-spacing: .06em;
+  text-transform: uppercase; padding: 4px 9px;
+}
+.route-card h3 { margin-top: 14px; font-size: 1.05rem; }
+.route-card p { margin-top: 10px; color: #B8B5AC; font-size: .88rem; text-transform: none; }
+@media (max-width: 800px) { .route-grid { grid-template-columns: 1fr; } }
+
+/* --- Портовая полоса с иллюстрацией ------------------------------------- */
+.port-band { padding-block: clamp(20px, 3vw, 34px) 0; }
+.port-band__cap { margin-top: 14px; font-size: .84rem; color: #9AA0A6; max-width: 88ch; }
+
+/* Волна 19 — статичная hazard-лента фактов вместо бегущей строки: два реальных
+   факта, что уже стояли в тексте абзацем, теперь читаются с одного взгляда,
+   в рамке из той же сигнальной ленты, что и у знаков схемы маршрута выше. */
+.port-band__strip {
+  display: flex; flex-wrap: wrap; gap: 2px;
+  background: var(--line);
+  border-top: 4px solid;
+  border-image: repeating-linear-gradient(45deg, var(--accent) 0 11px, var(--bg) 11px 22px) 4;
+}
+.port-band__fact {
+  flex: 1; min-width: 260px;
+  background: var(--surface);
+  padding: 12px 18px;
+  font-size: .86rem; font-weight: 700; color: #D8D5CC;
+}
+.port-band__fact b { color: var(--accent); font-size: 1.05em; }
+
+/* --- Дополнения к справочной таблице ------------------------------------ */
+.spec-table--months { min-width: 760px; }
+.spec-table tbody tr.is-now th, .spec-table tbody tr.is-now td { background: #2C2A24; }
+.spec-table tbody tr.is-now th { color: var(--accent); }
+.spec-table a { color: var(--accent); }
+
+/* --- Видимость контентных ссылок ----------------------------------------
+   У сайта глобально a { color: inherit }, и раньше каждая инлайн-ссылка несла
+   style="color:var(--accent)" руками. Волна 16 убрала инлайн-стили из разметки,
+   поэтому правило нужно здесь — иначе ссылка в тексте неотличима от текста.
+   Подчёркивание обязательно: цвет не должен быть единственным признаком (WCAG 1.4.1). */
+.prose a, .callout a, .checklist a, .qa dd a, .passport a, .spec-table a, .port-band__cap a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.prose a:hover, .callout a:hover, .checklist a:hover, .qa dd a:hover,
+.passport a:hover, .spec-table a:hover { color: #ffb84d; }
+/* карточки-ссылки и оглавление внутри .prose подчёркивать не надо — у них своя
+   собственная система состояний (рамка/подсветка активного пункта) */
+.prose a.box, .prose a.btn, .prose a.uslugi-card, .prose a.route-card, .prose a.keysy-card {
+  color: inherit; text-decoration: none;
+}
+.prose .toc__list a { color: #B8B5AC; text-decoration: none; }
+.prose .toc__list a:hover { color: var(--ink); }
+.prose .toc__list a.is-active { color: var(--accent); }
+.prose a.btn { color: #1A1A1A; }
+/* .sources__list — сами ссылки-цитаты — остаются приглушёнными внутри .prose:
+   это справочный список, а не навигация, генерик-правило .prose a их не красит.
+   .sources__more — ссылка на страницу с полным списком — навигационная по
+   смыслу, ей .prose a оставляем как есть (акцентный цвет). */
+.prose .sources__list a { color: #B8B5AC; text-decoration: underline; text-underline-offset: 3px; }
+
+/* =========================================================================
+   Волна 28: bespoke line-art чертежи 3 моделей парка (МКГ-25.01А, Ивановец
+   КС-55717К-1, КБ-403Б) — визуальный якорь в начале страницы модели, до
+   таблицы характеристик (.passport). Тот же hazard-язык, что у Волны 19:
+   жёсткая рамка без единого скругления, чёрно-жёлтая диагональная штриховка
+   на бейджах через ту же pattern-технику, что у .rs-sign (заливка — плоская,
+   штриховка — только в обводке, иначе текст бейджа нечитаем на полосатом
+   фоне), квадратные (не гранёные) бейджи. Три силуэта честно разные:
+   раздвижная гусеница у МКГ, K-опоры на 4-осном шасси у Ивановца, рельсовый
+   ход с план-врезкой колеи у КБ-403Б — а не перекраска одного шаблона. Все
+   подписи на чертежах — цифры, уже стоящие в .passport той же страницы;
+   компонент не хранит собственных фактов. ================================ */
+.model-art {
+  margin: clamp(26px, 4vw, 40px) 0 0;
+  border: 2px solid var(--line);
+  border-top: 6px solid;
+  border-image: repeating-linear-gradient(45deg, var(--accent) 0 11px, var(--bg) 11px 22px) 6;
+  background: var(--surface);
+  padding: clamp(18px, 3vw, 28px) clamp(16px, 3vw, 26px) clamp(14px, 2vw, 20px);
+}
+.model-art__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.model-art__eyebrow { color: var(--accent); font-weight: 900; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+.model-art__tag { font-size: .72rem; font-weight: 700; color: #9AA0A6; text-transform: uppercase; letter-spacing: .04em; }
+.model-art__svg { width: 100%; height: auto; display: block; }
+.model-art__svg--tower { max-width: 380px; margin-inline: auto; }
+.model-art__cap { margin-top: 14px; font-size: .84rem; color: #9AA0A6; max-width: 88ch; }
+.ma-frame { stroke: var(--line); stroke-width: 2; fill: none; }
+.ma-ground { stroke: var(--line); stroke-width: 2; }
+.ma-hazard-bg { fill: var(--bg); }
+.ma-hazard-fg { fill: var(--accent); }
+.ma-track { fill: var(--surface); stroke: var(--accent); stroke-width: 3; }
+.ma-track-tick { stroke: var(--line); stroke-width: 1.5; }
+.ma-rail { stroke: var(--accent-2); stroke-width: 3; }
+.ma-tie { stroke: var(--line); stroke-width: 1.5; }
+.ma-body { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5; }
+.ma-window { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+.ma-cw { fill: var(--line); stroke: var(--ink); stroke-width: 2; }
+.ma-boom { fill: var(--surface); stroke: var(--ink); stroke-width: 2.4; }
+.ma-boom-line { stroke: var(--ink); stroke-width: 2.2; fill: none; }
+.ma-boom-seg { stroke: var(--accent-2); stroke-width: 1.5; }
+.ma-jib { stroke: var(--ink); stroke-width: 2; fill: none; stroke-dasharray: 8 6; }
+.ma-mast { stroke: var(--ink); stroke-width: 2.2; fill: none; }
+.ma-pivot { fill: var(--accent); }
+.ma-cable { stroke: var(--accent); stroke-width: 2; fill: none; }
+.ma-hook { fill: var(--accent); }
+.ma-wheel { fill: var(--line); stroke: var(--ink); stroke-width: 2; }
+.ma-hub { fill: var(--bg); }
+.ma-outrigger { stroke: var(--ink); stroke-width: 3; fill: none; }
+.ma-pad { fill: var(--surface); stroke: var(--accent-2); stroke-width: 2; }
+.ma-inset-frame { fill: var(--bg); stroke: var(--line); stroke-width: 2; }
+.ma-dim { stroke: var(--accent-2); stroke-width: 2; fill: none; }
+.ma-dim-dash { stroke: var(--accent-2); stroke-width: 2; fill: none; stroke-dasharray: 6 5; }
+.ma-dim-tick { stroke: var(--accent-2); stroke-width: 2; }
+.ma-dim-dot { fill: var(--accent-2); }
+.ma-dim-text { fill: var(--ink); font-family: var(--sans); font-weight: 900; text-transform: uppercase; }
+.ma-dim-text--sub { fill: #9AA0A6; font-weight: 700; text-transform: uppercase; }
+.ma-dim-text--accent { fill: var(--accent); }
+.ma-badge { fill: var(--surface); stroke: url(#maHazard); stroke-width: 8; }
+.ma-badge-text { fill: var(--ink); font-family: var(--sans); font-weight: 900; text-anchor: middle; text-transform: uppercase; }
+.ma-badge-text--sub { fill: #B8B5AC; font-weight: 700; }
+@media (max-width: 760px) {
+  .model-art__svg { max-height: 320px; }
+  .model-art__svg--tower { max-height: 460px; max-width: 260px; }
+}
+.prose .sources__list a:hover { color: var(--accent); }

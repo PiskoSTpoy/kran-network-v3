@@ -1,0 +1,446 @@
+/* Палитра «уральский тяжёлый». Волна 12 — аудит доступности: два токена подняты по
+   светлоте внутри своего же оттенка, чтобы закрыть провалы WCAG 1.4.3 на плашках
+   (--surface). Хью и насыщенность сохранены, схема сайта не менялась:
+   --accent  #E85D25 → #EB642C : на --surface было 4.44:1 (провал AA для мелкого текста
+             .toc__title / .related-posts__eyebrow / .keysy-card__tag / .related-posts__cta
+             и hover-состояний .calc__back, .calc__next, .geo-item), стало 4.71:1.
+             Заодно тёмный текст на самой акцентной заливке (.btn) вырос 4.94 → 5.24:1.
+   --muted   #8C877E → #948F86 : на --surface было 4.34:1 (провал AA для .step p,
+             .uslugi-card p, .stat-bar__label, .calc__result-label, .related-posts__excerpt
+             и ссылок оглавления .toc__item a), стало 4.82:1. На --bg: 4.82 → 5.35:1.
+   --line-strong — новый токен ТОЛЬКО для границ интерактивных контролов (поля формы,
+             карточки-радио и чекбокс калькулятора, кнопка «В пределах лимитов»): их
+             заливка практически совпадает с окружением, поэтому граница — единственный
+             признак контрола, а --line давал 1.25:1 при требуемых WCAG 1.4.11 3:1.
+             Декоративные границы карточек/разделителей остаются на --line осознанно. */
+:root {
+  --bg: #1C1B19;
+  --ink: #F0EDE7;
+  --accent: #EB642C;
+  --muted: #948F86;
+  --line: #37342F;
+  --line-strong: #797369;
+  --surface: #262421;
+  --maxw: 1180px;
+  --pad: clamp(18px, 5vw, 60px);
+  --display: var(--font-display), -apple-system, sans-serif;
+  --sans: var(--font-inter), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+/* Волна 12: текст был #fff на акцентной заливке — 3.49:1 при требуемых WCAG 1.4.3 4.5:1
+   (16px bold не дотягивает до «крупного текста»). Переведён на #1C1B19 — ровно та же
+   пара «тёмный на оранжевом», что уже используется в .btn / .card-icon / .marquee, даёт
+   5.24:1. z-index 100 намеренно выше мобильной CTA-панели (30). */
+.skip-link { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--accent); color: #1C1B19; padding: 12px 20px; font-weight: 700; text-decoration: none; }
+.skip-link:focus { left: 8px; top: 8px; }
+
+/* видимость фокуса клавиатурой — не мышью (Волна 10): единое кольцо в акцентном цвете
+   на всех интерактивных элементах сайт-вайд, поверх точечных :focus-within в отдельных
+   компонентах (калькулятор и т.п.), которые уже были расставлены точечно раньше */
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+html, body { margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
+a { color: inherit; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 700; line-height: 1.15; }
+p { margin: 0; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding-inline: var(--pad); }
+.box { background: var(--surface); border: 1px solid var(--line); }
+.section { padding-block: clamp(44px, 6vw, 84px); }
+.section-head { max-width: 760px; margin-bottom: clamp(28px, 4vw, 40px); }
+.eyebrow { color: var(--accent); font-weight: 700; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
+.section-head h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); margin-top: 10px; }
+.section-head p { margin-top: 14px; color: var(--muted); font-size: 1rem; max-width: 64ch; }
+.prose { max-width: 74ch; }
+.prose p + p, .prose h3 + p, .prose ul + p, .prose p + h3, .prose p + ul { margin-top: 18px; }
+.prose ul { margin: 0; padding-left: 22px; }
+.prose li + li { margin-top: 8px; }
+.prose p, .prose li { color: #D9D6CF; }
+.btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #1C1B19; font-weight: 800; padding: 13px 26px; border: none; cursor: pointer; font-family: var(--display); font-size: .95rem; text-decoration: none; }
+.btn:hover { background: #ff764a; }
+.crumbs { font-size: .8rem; color: var(--muted); padding-block: 18px; display: flex; gap: 6px; flex-wrap: wrap; }
+.crumbs a { text-decoration: none; }
+.crumbs a:hover { color: var(--accent); }
+.faq__item { border-bottom: 1px solid var(--line); padding: 18px 0; }
+.faq__item summary { cursor: pointer; font-weight: 700; list-style: none; position: relative; padding-right: 30px; }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary::before,
+.faq__item summary::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  background: var(--accent);
+  transition: transform .18s ease, opacity .18s ease;
+}
+.faq__item summary::after { width: 14px; height: 3px; transform: translate(0, -50%); }
+.faq__item summary::before { width: 3px; height: 14px; transform: translate(5.5px, -50%); }
+.faq__item[open] summary::before { transform: translate(5.5px, -50%) scaleY(0); opacity: 0; }
+.faq__item p { margin-top: 12px; color: var(--muted); font-size: .92rem; animation: faq-reveal .16s ease; }
+@keyframes faq-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.nav { position: sticky; top: 0; z-index: 20; background: rgba(28,27,25,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.nav__row { display: flex; justify-content: space-between; align-items: center; height: 74px; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 1.1rem; text-decoration: none; }
+.brand span { color: var(--accent); }
+.nav__links { display: flex; gap: 22px; font-size: .86rem; font-weight: 600; }
+.nav__links a { text-decoration: none; }
+.nav__links a:hover { color: var(--accent); }
+.footer { border-top: 1px solid var(--line); padding-block: 30px; color: var(--muted); font-size: .85rem; }
+.footer__inner { display: grid; gap: 18px; }
+/* Волна 12: разделы продублированы в футере — единственный путь к /documents/, /faq/,
+   /keysy/ и /blog/ на ширине <= 760px, где .nav__links скрыт. Вертикальный паддинг —
+   ради размера цели нажатия (строка текста .85rem сама по себе даёт ~22px). */
+.footer__nav { display: flex; flex-wrap: wrap; gap: 4px 22px; font-weight: 600; }
+.footer__nav a { color: var(--ink); text-decoration: none; padding-block: 7px; }
+.footer__nav a:hover { color: var(--accent); }
+.footer__meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 760px) { .nav__links { display: none; } }
+
+/* --- мобильная CTA-панель (Волна 12) ---------------------------------------------
+   Закреплена снизу, только <= 760px (там же, где из шапки уходят навигация и телефон).
+   Разметка — две обычные ссылки в Server Component: без JS, без состояния, без гидратации.
+   z-index 30 — выше контента и обеих фиксированных полос статьи (.reading-progress 15,
+   .toc-desktop 5) и выше липкой шапки (.nav 20), но ниже .skip-link (100), чтобы
+   выехавшая по фокусу skip-ссылка ничем не перекрывалась.
+   Компенсация футера — padding-bottom на <body> ровно на высоту панели с запасом,
+   поэтому нижний край страницы никогда не оказывается под панелью. */
+.mcta {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  gap: 10px;
+  padding: 10px 12px;
+  /* iOS: в режиме viewport-fit=contain (по умолчанию) env(...) = 0 и работает 12px;
+     в режиме cover — панель отступает от индикатора «домой» на его реальную высоту */
+  padding-bottom: 12px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 3px solid var(--accent);
+}
+.mcta__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;          /* тап-таргет с запасом к требуемым 44px */
+  padding: 12px 14px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: .95rem;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+.mcta__btn--primary { background: var(--accent); color: #1C1B19; }
+.mcta__btn--primary:hover { background: #ff764a; }
+/* вторичная кнопка: заливка совпадает с фоном панели по светлоте, поэтому её границе
+   нужен контраст 3:1 (WCAG 1.4.11) — отсюда --line-strong, а не --line */
+.mcta__btn--call { background: var(--bg); color: var(--ink); border: 2px solid var(--line-strong); }
+.mcta__btn--call:hover { border-color: var(--accent); }
+.mcta__icon { width: 18px; height: 18px; flex-shrink: 0; color: var(--accent); }
+.mcta__btn:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) {
+  .mcta__btn { transition: none; }
+  .mcta__btn:active { transform: none; }
+}
+@media (max-width: 760px) {
+  .mcta { display: grid; grid-template-columns: 1.35fr 1fr; }
+  /* 3px граница + 10px верх + 48px кнопка + нижний паддинг = 61px + safe-area;
+     80px берём с запасом, чтобы под панелью оставался воздух, а не впритык */
+  body { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* --- Волна 16: технический словарь вместо лендингового -----------------------------
+   Удалены .marquee (бегущая строка), .stat-bar (полоса из четырёх цифр), .step (шаги
+   01–04) и .keysy-card: все четыре блока были опознавательными знаками сетевого
+   шаблона, и ни один из них не нёс технической информации. На их месте — таблица
+   данных (.dtable), карточка площадки (.plat-card) и сноска источников (.sources). */
+
+/* Таблица данных — основной носитель содержания на этом сайте. Горизонтальный скролл
+   живёт в .tablewrap: страница целиком не должна ездить вбок из-за широкой таблицы. */
+.tablewrap { overflow-x: auto; margin-inline: -2px; }
+.dtable { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 720px; }
+.dtable caption { text-align: left; }
+.dtable th, .dtable td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); color: #D9D6CF; }
+.dtable thead th { border-bottom: 2px solid var(--accent); color: var(--ink); font-family: var(--display); font-size: .82rem; letter-spacing: .02em; }
+.dtable tbody th { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.dtable__sub { display: block; margin-top: 4px; color: var(--muted); font-size: .8rem; font-weight: 400; white-space: normal; }
+.dtable tbody tr:last-child th, .dtable tbody tr:last-child td { border-bottom: 0; }
+
+/* Сноска источников — общий вид для всех страниц (компонент Sources). */
+.sources { margin-top: 32px; font-size: .8rem; color: var(--muted); max-width: 84ch; line-height: 1.55; }
+.sources__label { font-weight: 700; color: var(--ink); }
+.sources a { color: var(--muted); }
+.sources a:hover { color: var(--accent); }
+
+/* Карточка промплощадки — плоская плашка с акцентной левой гранью. Осознанно без
+   «подъёма на hover»: раздел читают как справочник, а не листают как витрину. */
+.plat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; background: var(--line); }
+.plat-card { display: block; text-decoration: none; padding: 24px; background: var(--surface); border-left: 3px solid transparent; transition: border-color .16s ease, background-color .16s ease; }
+.plat-card:hover { border-left-color: var(--accent); background: #2e2b27; }
+.plat-card__tag { color: var(--accent); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.plat-card__title { margin-top: 8px; font-size: 1.02rem; font-family: var(--display); font-weight: 700; }
+.plat-card__desc { margin-top: 8px; color: var(--muted); font-size: .86rem; }
+@media (max-width: 800px) { .plat-grid { grid-template-columns: 1fr; } }
+
+/* Волна 32: подвиды техники внутри карточки партнёрской сети — категориальный список
+   (класс/конструкция), не модель и не тариф. Компактнее .prose ul: подписи короче тега. */
+.plat-card__sublabel { display: block; margin-top: 14px; color: var(--ink); font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.plat-card__list { margin: 8px 0 0; padding-left: 18px; }
+.plat-card__list li { color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.plat-card__list li + li { margin-top: 6px; }
+.plat-card__list b { color: #D9D6CF; font-weight: 700; }
+
+/* Плашка честности — отделяет иллюстративный разбор от отчёта о работах. */
+.honest-note { max-width: 76ch; padding: 14px 18px; background: var(--surface); border-left: 3px solid var(--accent); color: #D9D6CF; font-size: .92rem; }
+
+.box { position: relative; transition: transform .16s ease, box-shadow .16s ease; }
+a.box:hover { transform: translateY(-6px); box-shadow: 0 6px 0 0 var(--accent); }
+
+/* иконка — литая табличка: сплошной акцентный квадрат, тёмный штрих внутри (не подложка-мягкая
+   как на site-02, не рамка как на site-04 — здесь заливка, «нашивка» тяжёлого металла) */
+.card-icon { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; background: var(--accent); color: #1C1B19; flex-shrink: 0; }
+.card-icon svg { width: 24px; height: 24px; display: block; }
+
+/* scroll-reveal (Волна 10) — прогрессивное усиление: по умолчанию секция полностью видима
+   (если JS не выполнился — ничего не сломано, контент виден), ScrollRevealInit.tsx находит
+   .reveal-элементы, только ТОГДА проставляет data-reveal-armed и переводит в скрытое стартовое
+   состояние перед показом через IntersectionObserver. Ничего не меняет в layout (opacity+translateY),
+   не даёт просадки CLS. При prefers-reduced-motion JS не армирует секции — они остаются видимыми,
+   а на случай гонки состояний ниже есть и чистый CSS-фолбэк на тот же media-query. */
+.reveal { opacity: 1; transform: none; }
+.reveal[data-reveal-armed] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .55s cubic-bezier(.2,.7,.3,1), transform .55s cubic-bezier(.2,.7,.3,1);
+}
+.reveal[data-reveal-armed].reveal--visible { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal[data-reveal-armed] { opacity: 1; transform: none; transition: none; }
+}
+
+/* Волна 11: reading-progress — тонкая полоса под шапкой, transform: scaleX слева.
+   Компонент клиентский, полоса рендерится только когда JS отработал (без JS её нет
+   вообще — прогрессивное усиление). Reduced-motion — обрабатывается в JS
+   (снимается transition), CSS-фолбэк — та же полоса без transition по-умолчанию.
+   z-index сверху, чтобы полоса лежала над контентом и под sticky nav.
+   pointer-events: none — не мешает кликам сквозь неё. */
+.reading-progress {
+  position: fixed;
+  top: 74px;                      /* высота .nav */
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 15;                    /* .nav = 20, statья ниже; полоса под шапкой */
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* --- оглавление статьи (Волна 11) --- */
+/* Desktop-вариант: sticky-панель справа от статьи. Статьи ограничены maxWidth 820,
+   а .wrap — 1180, значит справа от статьи остаётся полоса под панель. Используем
+   position: fixed, чтобы панель всегда была видна во время чтения. */
+.toc-desktop {
+  position: fixed;
+  top: 110px;                     /* под шапкой + reading-progress + запас */
+  right: max(20px, calc((100vw - var(--maxw)) / 2 + 20px));
+  width: 240px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  font-size: .82rem;
+  z-index: 5;
+}
+.toc__title {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: .75rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.toc__list { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+.toc__item {
+  counter-increment: toc;
+  padding: 6px 0;
+  border-left: 2px solid transparent;
+  padding-left: 10px;
+  margin-left: -12px;
+  transition: border-color .18s ease, color .18s ease;
+}
+.toc__item a {
+  color: var(--muted);
+  text-decoration: none;
+  display: block;
+  line-height: 1.35;
+}
+.toc__item a:hover { color: var(--ink); }
+.toc__item--active { border-left-color: var(--accent); }
+.toc__item--active a { color: var(--ink); font-weight: 700; }
+
+/* Mobile-хост и <details> — inline перед первым параграфом статьи. */
+.toc-mobile-host { display: none; }
+.toc-mobile {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  padding: 14px 16px;
+  margin-bottom: 24px;
+}
+.toc-mobile summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-family: var(--display);
+  font-size: .82rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  list-style: none;
+  padding-right: 24px;
+  position: relative;
+}
+.toc-mobile summary::-webkit-details-marker { display: none; }
+.toc-mobile summary::after {
+  content: "+";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+.toc-mobile[open] summary::after { content: "−"; }
+.toc__list--mobile { margin-top: 12px; font-size: .88rem; }
+.toc__list--mobile .toc__item { padding: 5px 0 5px 10px; margin-left: -12px; }
+
+/* Показ variant'ов по ширине: до 1100 — прячем desktop-панель (мало места справа),
+   мобильный variant в потоке показывается. С 1101 — наоборот. */
+@media (max-width: 1100px) {
+  .toc-desktop { display: none; }
+  .toc-mobile-host { display: block; }
+}
+@media (min-width: 1101px) {
+  .toc-mobile-host { display: none; }
+}
+
+/* --- «Читайте также» (Волна 11) --- */
+.related-posts {
+  padding-block: clamp(32px, 5vw, 56px);
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+}
+.related-posts__title {
+  font-family: var(--display);
+  font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+  margin-bottom: 20px;
+}
+.related-posts__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.related-posts__card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  color: inherit;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.related-posts__card:hover { transform: translateY(-6px); box-shadow: 0 6px 0 0 var(--accent); }
+.related-posts__eyebrow {
+  color: var(--accent);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.related-posts__card-title { font-size: 1rem; line-height: 1.3; }
+.related-posts__excerpt { color: var(--muted); font-size: .85rem; line-height: 1.5; }
+.related-posts__cta { margin-top: auto; color: var(--accent); font-weight: 700; font-size: .82rem; }
+
+/* --- Волна 19: восстановление визуального слоя первого экрана и расчёта -------------
+   Волна 16 переписала главную вокруг технического листа и по пути сняла весь прежний
+   визуальный слой (hero-иллюстрацию, marquee, stat-bar) вместе с лендинговой секцией,
+   которой они принадлежали, — регрессия признана верной по СТРУКТУРЕ (лист важнее
+   лендинга), но обнулила визуальный язык страницы. Три новых блока ниже возвращают
+   визуальность в СВОЁМ словаре — инженерный чертёж, а не лендинговая витрина. */
+
+/* Line-art чертёж перевозки (TechDrawing.tsx) — статика, Server Component. Токены —
+   те же, что у остальной страницы; акцент — только на выносках размеров, чтобы они
+   читались first, само тело машины — нейтральный ink на фоне сетки. */
+.tech-drawing { display: block; width: 100%; height: auto; max-height: 300px; }
+.tech-drawing__grid line { stroke: var(--line); stroke-width: 1; }
+.tech-drawing__ink { fill: none; stroke: var(--ink); stroke-linecap: square; stroke-linejoin: miter; }
+.tech-drawing__wheel { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
+.tech-drawing__tie { stroke: var(--muted); stroke-dasharray: 3 3; fill: none; }
+.tech-drawing__accentfill { fill: var(--accent); stroke: none; }
+.tech-drawing__ext { stroke: var(--muted); stroke-width: 1; fill: none; }
+.tech-drawing__dim > line:not(.tech-drawing__ext) { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+.tech-drawing__tickmark { stroke: var(--accent); }
+.tech-drawing__label { fill: var(--accent); font-family: var(--display); font-weight: 700; font-size: 12px; }
+.tech-drawing__tag { fill: var(--muted); font-family: var(--sans); font-weight: 700; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+@media (max-width: 560px) { .tech-drawing { max-height: 220px; } }
+
+/* Честная плашка метрик (MetricsPlate.tsx) — Server Component, hover чистым CSS.
+   Четыре честных числа сайта (см. комментарий в компоненте) — намеренно не пять и не
+   три: столько же держал прежний .stat-bar, и это тот верхний предел, за которым
+   плашка цифр начинает выглядеть как выдуманная статистика, а не справка. */
+.metrics-plate { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--line); margin-top: clamp(26px, 4vw, 40px); }
+.metrics-plate__item { position: relative; background: var(--surface); border-top: 4px solid var(--accent); padding: 18px 16px; transition: transform .16s ease, box-shadow .16s ease; }
+.metrics-plate__item:hover { transform: translateY(-4px) scale(1.015); box-shadow: 0 6px 0 0 var(--accent); z-index: 1; }
+.metrics-plate__value { font-family: var(--display); font-weight: 700; font-size: clamp(1.3rem, 2.6vw, 1.7rem); color: var(--ink); }
+.metrics-plate__label { margin: 6px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.4; }
+@media (max-width: 760px) { .metrics-plate { grid-template-columns: repeat(2, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .metrics-plate__item { transition: none; } .metrics-plate__item:hover { transform: none; } }
+
+/* Схематичная карта маршрута (RouteMap.tsx) — "use client": параллакс мыши/скролла +
+   hover/focus-выноска срока по маршруту. will-change только на двух transform-слоях,
+   не на всём дереве. */
+.route-map { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--accent); padding: clamp(18px, 2.6vw, 26px); }
+.route-map__note { margin-top: 8px; color: var(--muted); font-size: .82rem; max-width: 40ch; }
+.route-map__svg { display: block; width: 100%; height: auto; margin-top: 16px; overflow: visible; }
+.route-map__bg, .route-map__fg { will-change: transform; }
+.route-map__bg line { stroke: var(--line); stroke-width: 1; }
+.route-map__hub { fill: var(--ink); }
+.route-map__node { fill: var(--surface); stroke: var(--ink); stroke-width: 2; transition: fill .16s ease; }
+.route-map__city { fill: var(--ink); font-family: var(--sans); font-weight: 700; font-size: 11px; }
+.route-map__city--hub { fill: var(--muted); font-weight: 600; }
+.route-map__road { fill: var(--muted); font-family: var(--display); font-weight: 700; font-size: 11px; letter-spacing: .03em; text-transform: uppercase; transition: fill .16s ease; }
+.route-map__hint { fill: var(--muted); font-size: 10px; opacity: 0; transition: opacity .16s ease; }
+.route-map__line { stroke: var(--muted); stroke-linecap: square; transition: stroke .16s ease, stroke-width .16s ease; }
+.route-map__route { cursor: default; outline: none; }
+.route-map__route:hover .route-map__line,
+.route-map__route.is-active .route-map__line { stroke: var(--accent); stroke-width: 5; }
+.route-map__route:hover .route-map__node,
+.route-map__route.is-active .route-map__node { fill: var(--accent); stroke: var(--accent); }
+.route-map__route:hover .route-map__road,
+.route-map__route.is-active .route-map__road { fill: var(--accent); }
+.route-map__route:hover .route-map__hint,
+.route-map__route.is-active .route-map__hint { opacity: 1; }
+.route-map__route:focus-visible .route-map__line { stroke: var(--accent); stroke-width: 5; }
+.route-map__foot { margin-top: 16px; font-size: .76rem; color: var(--muted); line-height: 1.5; }
+.route-map__foot a { color: var(--muted); }
+.route-map__foot a:hover { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .route-map__bg, .route-map__fg { transform: none !important; }
+}

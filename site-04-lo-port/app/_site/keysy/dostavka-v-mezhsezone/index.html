@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Заявка попала на период просушки — разбор типовой задачи</title>
+  <meta name="description" content="Иллюстративный сценарий: выезд крана назначен на конец марта, когда действует сезонный приказ. Порядок проверки маршрута, четыре реальных варианта решения и то, какой из них дешевле для заказчика." />
+  <link rel="canonical" href="https://site-04-lo-port.example/keysy/dostavka-v-mezhsezone/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700;900&display=swap" rel="stylesheet" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Заявка попала на период просушки — разбор типовой задачи" />
+  <meta property="og:description" content="Иллюстративный сценарий: выезд крана назначен на конец марта, когда действует сезонный приказ. Порядок проверки маршрута, четыре реальных варианта решения и то, какой из них дешевле для заказчика." />
+  <meta property="og:url" content="https://site-04-lo-port.example/keysy/dostavka-v-mezhsezone/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://site-04-lo-port.example/#business","name":"КРАН-ЛО","telephone":"+79647243176","email":"info@site-04-lo-port.example","url":"https://site-04-lo-port.example","priceRange":"₽₽","address":{"@type":"PostalAddress","addressRegion":"Ленинградская область","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":59.6636,"longitude":28.3372},"areaServed":"Ленинградская область","openingHours":"Mo-Su 00:00-24:00"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://site-04-lo-port.example/#website","name":"КРАН-ЛО","url":"https://site-04-lo-port.example","inLanguage":"ru-RU"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://site-04-lo-port.example/#organization","name":"КРАН-ЛО","url":"https://site-04-lo-port.example"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://site-04-lo-port.example/"},{"@type":"ListItem","position":2,"name":"Примеры задач","item":"https://site-04-lo-port.example/keysy/"},{"@type":"ListItem","position":3,"name":"Заявка на период просушки","item":"https://site-04-lo-port.example/keysy/dostavka-v-mezhsezone/"}]}</script>
+</head>
+<body>
+  <!-- .reveal class is written statically in markup and hidden via CSS until JS adds .is-visible.
+       Without working JS that never happens — this noscript override keeps the content visible
+       for no-JS users and non-JS-executing crawlers (found in a post-Волна-10 a11y audit). -->
+  <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
+  <a href="#main-content" class="skip-link">Перейти к основному содержимому</a>
+  <header class="nav">
+    <div class="nav__row wrap">
+      <a class="brand" href="/">КРАН<span>-ЛО</span></a>
+      <nav class="nav__links" aria-label="Основная навигация">
+        <a href="/kalendar/">Календарь</a>
+        <a href="/marshruty/">Маршруты</a>
+        <a href="/#uslugi">Что подаём</a>
+        <a href="/park/">Парк техники</a>
+        <a href="/keysy/">Примеры задач</a>
+        <a href="/documents/">Допуски</a>
+        <a href="tel:+79647243176">+7 (964) 724-31-76</a>
+      </nav>
+      
+      <details class="nav__mobile" data-nav-mobile>
+        <summary class="nav__mobile-btn">
+          <span class="nav__mobile-bars" aria-hidden="true"></span>Меню
+        </summary>
+        <nav class="nav__mobile-panel" aria-label="Мобильная навигация">
+          <a href="/kalendar/">Календарь ограничений</a>
+          <a href="/marshruty/">Маршруты подачи</a>
+          <a href="/#uslugi">Что подаём</a>
+          <a href="/park/">Парк техники</a>
+          <a href="/keysy/">Примеры задач</a>
+          <a href="/documents/">Допуски</a>
+          <a href="/blog/">Блог</a>
+          <a href="tel:+79647243176">+7 (964) 724-31-76</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+  <div id="main-content" tabindex="-1"><main>
+  <nav class="crumbs wrap" aria-label="Хлебные крошки">
+    <a href="/">Главная</a><span>/</span><a href="/keysy/">Примеры задач</a><span>/</span><span>Заявка на период просушки</span>
+  </nav>
+
+  <section class="section wrap" style="padding-top:8px">
+    <div class="section-head">
+      <span class="eyebrow">Иллюстративный сценарий</span>
+      <h1>Заявка попала на период весенней просушки</h1>
+      <p>Самая частая ситуация направления, не отчёт о конкретном заказе — разбор того, что мы делаем по шагам, когда дата выезда падает внутрь закрытого периода.</p>
+    </div>
+  </section>
+
+  <section class="section wrap prose" style="padding-top:0">
+    <p><b>Задача.</b> Заказчик просит подать автокран на объект в области в конце марта — то есть внутри весеннего периода: в 2026 году ограничение действовало с 20 марта по 18 апреля.</p>
+
+    <p><b>Шаг первый: смотрим документ, а не память.</b> Сверяем действующий приказ на дату выезда. Даты не переносятся из года в год: приказ № 5/26 был опубликован 10 марта 2026 года — за десять дней до начала ограничения, и привязан к погоде конкретного сезона. Прошлогодние числа здесь не работают, а «примерно в апреле» — не ответ для человека, который согласовывает график с бригадой.</p>
+
+    <p><b>Шаг второй: определяем статус плеча, а не района.</b> Ограничение введено по дорогам общего пользования регионального значения. Три следствия: федеральные трассы под него не подпадают вообще; внутри приказа есть поимённо исключённые участки — в 2026 году это км 220+000 – км 263+456 дороги «Псков – Гдов – Сланцы – Кингисепп – Краколье» и км 0+000 – км 4+000 дороги «Лужицы – Первое Мая»; и наконец, съезды с открытого плеча на местные дороги закрываются, даже если само плечо открыто. Именно поэтому мы спрашиваем адрес объекта, а не название района.</p>
+
+    <p><b>Шаг третий: считаем, проходит ли машина.</b> На асфальтобетоне порог 5 тонн на ось, на гравии и грунте — 3 тонны. Строительной спецтехники в перечне исключений по виду груза нет: там продукты, топливо, лекарства, семенной фонд, удобрения, опасные грузы, сельхозтехника и обслуживание магистральных сетей. Автокран среднего класса в транспортном положении и трал с гусеничной машиной оба порога превышают, и уменьшение груза этого не меняет — считается сама машина.</p>
+
+    <p><b>Шаг четвёртый: предлагаем варианты в порядке цены для заказчика.</b> Первый — сдвиг даты за 18 апреля; для плановых работ это почти всегда возможно и стоит дешевле всего. Второй — маршрут целиком по твёрдому покрытию или по федеральной дороге, если объект стоит так, что это реально. Третий — спецразрешение на движение тяжеловесного транспортного средства: оформляет перевозчик, и срок его получения надо закладывать заранее, а не обнаруживать за день до выезда. Четвёртый вариант мы тоже называем честно: иногда решения нет, и лучше сказать это в день заявки.</p>
+
+    <p><b>Чего в этом сценарии нет.</b> Нет «мы договоримся» и нет попытки подвести подачу крана под льготную категорию. Единственная реальная категория из перечня, которая может подойти, — работы по эксплуатации магистральных трубопроводов или линий электропередачи, и она определяется характером работ, а не типом техники.</p>
+
+    <p><b>Итог сценария.</b> Мы не выясняем действующие ограничения по факту застрявшей техники: маршрут сверяется заранее, а перенос даты предлагается как первый вариант, а не как отговорка. Помесячная раскладка периодов — в <a href="/kalendar/">календаре ограничений</a>, разбор самого приказа — в статье <a href="/blog/prosushka-dorog-ogranicheniya/">«Весенняя просушка дорог»</a>.</p>
+
+    
+    
+    
+    
+
+<aside class="sources" aria-label="Источники">
+  <p class="sources__head">Источники · проверено 12.08.2026</p>
+  <ul class="sources__list">
+    
+      
+        <li><a href="https://kdh.lenobl.ru/ru/news/92107/" target="_blank" rel="noopener">Комитет по дорожному хозяйству Ленинградской области — приказ № 5/26 от 10 марта 2026 года, временные ограничения движения 2026 года (весенний и летний периоды)</a></li>
+      
+    
+  </ul>
+  
+  <p class="sources__more">Подробный разбор и остальные источники по теме —
+    <a href="/kalendar/">календаре ограничений</a>.
+  </p>
+  
+  <p class="sources__note">Разбор иллюстративный: это логика решения типовой задачи, а не отчёт о выполненном заказе.</p>
+</aside>
+
+
+  </section>
+
+  <section class="section wrap">
+    <a class="btn" href="/kalendar/">Календарь ограничений по месяцам →</a>
+  </section>
+</main>
+</div>
+  <footer class="footer wrap">
+    <span>© 2026 КРАН-ЛО · [SITE_04_DOMAIN]</span>
+    <a href="tel:+79647243176">+7 (964) 724-31-76</a>
+  </footer>
+  
+  <div class="mcta" role="region" aria-label="Быстрая связь">
+    <a class="mcta__btn mcta__btn--order" href="/#order">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6l9 4M4 6h5M13 10l7 2.2M20 12.2V20M9 20l1.5-6"/></svg>
+      Заказать кран
+    </a>
+    <a class="mcta__btn mcta__btn--call" href="tel:+79647243176">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3 5.2 2 2 0 0 1 5 3z"/></svg>
+      Позвонить
+    </a>
+  </div>
+  <script src="/js/calculator.js" defer></script>
+  
+  <script src="/js/season-logic.js" defer></script>
+  <script src="/js/status.js" defer></script>
+  <script src="/js/enhance.js" defer></script>
+  
+  <script src="/js/lead-form.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://site-03-spb-korporativ.example/sitemap.xml

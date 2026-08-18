@@ -1,0 +1,119 @@
+:root {
+  --bg: #F7F8F5;
+  --card: #FFFFFF;
+  --ink: #14261E;
+  --muted: #5C6B62;
+  --accent: #2F7A4F;
+  /* Глубокий оттенок того же акцента — для ТЕКСТА на --accent-soft и на белом.
+     Причина (замер, волна 12): --accent на --accent-soft даёт 4.45:1, это ниже
+     минимума WCAG 1.4.3 (4.5:1) для обычного текста. --accent-ink на --accent-soft
+     = 6.09:1, на --card = 7.15:1, на --bg = 6.70:1. Палитра не меняется — это
+     затемнение существующего зелёного, а не новый цвет. */
+  --accent-ink: #26633F;
+  --accent-soft: #E3F0E7;
+  --line: #E4E7E1;
+  /* Граница полей ввода: --line даёт всего 1.25:1 к белому и не проходит
+     WCAG 1.4.11 (нетекстовый контраст 3:1) для органов управления формы.
+     --field-line = 3.41:1 к белому и 3.20:1 к фону страницы. */
+  --field-line: #828E86;
+  --maxw: 1180px;
+  --pad: clamp(18px, 5vw, 60px);
+  --display: 'Satoshi', 'Inter', sans-serif;
+  --sans: 'Inter', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --shadow: 0 2px 12px rgba(20,38,30,.06);
+  --shadow-hover: 0 8px 24px rgba(20,38,30,.10);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
+
+/* Высота мобильной CTA-панели из layouts/default.vue (.mcta):
+   8px верхний паддинг + 48px кнопка + нижний паддинг с учётом safe-area iOS.
+   Ниже 760px резервируем это место у body, иначе футер уходит под панель. */
+@media (max-width: 760px) {
+  :root { --mcta-h: calc(56px + max(12px, env(safe-area-inset-bottom))); }
+  body { padding-bottom: calc(var(--mcta-h) + 8px); }
+}
+/* Якорные переходы (#order, #calculator, ToC) не должны прятать заголовок
+   под липкой шапкой высотой 76px */
+section[id] { scroll-margin-top: 92px; }
+a { color: inherit; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 700; line-height: 1.15; }
+p { margin: 0; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding-inline: var(--pad); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); transition: box-shadow .18s ease, transform .18s ease; }
+.card:hover { box-shadow: var(--shadow-hover); transform: translateY(-3px); }
+.section { padding-block: clamp(44px, 6vw, 84px); }
+.section-head { max-width: 760px; margin-bottom: clamp(28px, 4vw, 40px); }
+.eyebrow { color: var(--accent); font-weight: 700; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
+.section-head h2 { font-size: clamp(1.5rem, 3.2vw, 2.2rem); margin-top: 10px; }
+.section-head p { margin-top: 14px; color: var(--muted); font-size: 1rem; max-width: 64ch; }
+.prose { max-width: 74ch; }
+.prose p + p, .prose h3 + p, .prose ul + p, .prose p + h3, .prose p + ul { margin-top: 18px; }
+.prose ul { margin: 0; padding-left: 22px; }
+.prose li + li { margin-top: 8px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; font-weight: 700; padding: 14px 26px; border: none; border-radius: 100px; cursor: pointer; font-family: var(--sans); font-size: .95rem; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-hover); }
+.crumbs { font-size: .82rem; color: var(--muted); padding-block: 18px; display: flex; gap: 6px; flex-wrap: wrap; }
+.crumbs a { text-decoration: none; }
+.crumbs a:hover { color: var(--accent); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.faq__item { border-bottom: 1px solid var(--line); padding: 18px 0; }
+.faq__item summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F7A4F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") center/16px no-repeat;
+  transition: transform .2s ease;
+}
+.faq__item[open] summary::after { transform: rotate(180deg); }
+.faq__item p { margin-top: 12px; color: var(--muted); font-size: .92rem; animation: faq-reveal .18s ease; }
+@keyframes faq-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* --- визуальный апгрейд (волна полировки, по образцу site-01/site-03/kran365) --- */
+
+
+/* «Кейсы» — иллюстративные сценарии */
+.keysy-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.keysy-card { display: block; text-decoration: none; padding: 26px; }
+.keysy-card__tag { color: var(--accent); font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.keysy-card h2, .keysy-card h3 { font-size: 1.05rem; margin-top: 10px; }
+.keysy-card__note { margin-top: 10px; color: var(--muted); font-size: .88rem; }
+@media (max-width: 800px) { .keysy-grid { grid-template-columns: 1fr; } }
+
+
+/* --- волна 10: focus-visible и скролл-реколы (11.08.2026) --- */
+/* Волна 16: отсюда удалены мёртвые правила .stat-bar, .marquee, .trust-bar,
+   .card-icon, .park-card/.park-grid/.ttx — вместе с секциями и страницами,
+   которые их использовали (текстовый hero, бегущая строка, карточки моделей).
+   CSS без разметки — такой же долг, как код без вызова. */
+
+/* единое кольцо фокуса на всех интерактивных элементах — доступность с клавиатуры */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.btn:focus-visible, .card:focus-visible { outline-offset: 4px; }
+
+/* скролл-реколы секций и карточек — IntersectionObserver добавляет data-reveal-in, JS-fallback таймаутом */
+[data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s ease; transition-delay: var(--reveal-delay, 0ms); }
+[data-reveal].is-revealed { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { transition: none; opacity: 1; transform: none; }
+}
+
+/* Волна 19: карточки с классом .card, помеченные под скролл-реколл (park/keysy/post
+   и теперь ещё грузовые/гео-карточки главной), молча теряли подъём при наведении
+   ПОСЛЕ первого реколла. Причина: [data-reveal].is-revealed задаёт
+   transform: translateY(0) с той же специфичностью (0,2,0), что и .card:hover, и,
+   будучи объявленным позже в файле, выигрывал каскад — hover оставлял только тень.
+   Баг был скрытым и раньше (.post-card на /blog/, .keysy-card на /keysy/ уже несут
+   оба класса), просто не был замечен. Селектор ниже специфичнее (0,4,0) и всегда
+   выигрывает независимо от места в файле — подъём при наведении работает и после
+   реколла. */
+.card[data-reveal].is-revealed:hover { transform: translateY(-3px); }

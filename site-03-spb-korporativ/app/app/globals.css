@@ -1,0 +1,439 @@
+:root {
+  --bg: #FFFFFF;
+  --ink: #0B1C2C;
+  --muted: #5C7080;
+  --accent: #1F5C8B;
+  --line: #DDE3E8;
+  /* Волна 12 (аудит доступности): отдельный токен для границ интерактивных контролов.
+     --line (#DDE3E8) даёт всего 1.29:1 к белому — WCAG 1.4.11 требует ≥3:1 для границы,
+     которая единственная опознаёт контрол (поля формы, кнопки-опции калькулятора).
+     #7E8C99 = 3.44:1 к #FFFFFF — проходит с запасом, при этом заметно светлее --muted,
+     то есть визуально остаётся тонкой корпоративной линией, а не жирной рамкой. */
+  --line-strong: #7E8C99;
+  /* Единственный добавленный цвет — состояние ошибки формы. Палитра бренда не тронута:
+     #B3261E используется ТОЛЬКО в сообщении об ошибке и рамке невалидного поля,
+     даёт 6.54:1 к белому (AA с запасом). Цвет не единственный признак ошибки —
+     рядом всегда стоит слово «Ошибка», role="status" и aria-invalid (WCAG 1.4.1). */
+  --danger: #B3261E;
+  --surface: #F4F6F8;
+  --maxw: 1180px;
+  --pad: clamp(18px, 5vw, 60px);
+  --sans: var(--font-inter), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
+a { color: inherit; }
+.skip-link { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--accent); color: #fff; padding: 12px 20px; font-weight: 700; text-decoration: none; }
+.skip-link:focus { left: 8px; top: 8px; }
+/* Волна 12: визуально скрытый, но доступный скринридеру текст (подписи кнопок-иконок,
+   caption таблиц ТТХ). До этой волны в проекте такой утилиты не было вообще. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+h1, h2, h3 { margin: 0; font-family: var(--sans); font-weight: 900; line-height: 1.15; letter-spacing: -0.01em; }
+p { margin: 0; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding-inline: var(--pad); }
+.box { background: #fff; border: 1px solid var(--line); }
+.section { padding-block: clamp(44px, 6vw, 84px); }
+.section-head { max-width: 760px; margin-bottom: clamp(28px, 4vw, 40px); }
+.eyebrow { color: var(--accent); font-weight: 700; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; }
+.section-head h2 { font-size: clamp(1.5rem, 3.2vw, 2.2rem); margin-top: 10px; font-weight: 800; }
+.section-head p { margin-top: 14px; color: var(--muted); font-size: 1rem; max-width: 64ch; }
+.prose { max-width: 74ch; }
+.prose p + p, .prose h3 + p, .prose ul + p, .prose p + h3, .prose p + ul { margin-top: 18px; }
+.prose ul { margin: 0; padding-left: 22px; }
+.prose li + li { margin-top: 8px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; font-weight: 700; padding: 13px 24px; border: none; cursor: pointer; font-family: var(--sans); font-size: .92rem; text-decoration: none; }
+.btn:hover { background: #164a70; }
+.crumbs { font-size: .8rem; color: var(--muted); padding-block: 18px; display: flex; gap: 6px; flex-wrap: wrap; }
+.crumbs a { text-decoration: none; }
+.crumbs a:hover { color: var(--accent); }
+.faq__item { border-bottom: 1px solid var(--line); padding: 16px 0; }
+.faq__item summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 9px; height: 9px;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(45deg);
+  transition: transform .18s ease;
+}
+.faq__item[open] summary::after { transform: rotate(-135deg); }
+.faq__item p { margin-top: 10px; color: var(--muted); font-size: .9rem; animation: faq-reveal .18s ease; }
+@keyframes faq-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.nav { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.nav__row { display: flex; justify-content: space-between; align-items: center; height: 72px; }
+.brand { font-weight: 900; font-size: 1rem; text-decoration: none; letter-spacing: -0.01em; }
+.nav__links { display: flex; gap: 24px; font-size: .86rem; font-weight: 600; }
+.nav__links a { text-decoration: none; }
+.nav__links a:hover { color: var(--accent); }
+.footer { border-top: 1px solid var(--line); padding-block: 28px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: .84rem; }
+@media (max-width: 760px) { .nav__links { display: none; } }
+
+/* --- визуальный апгрейд (волна полировки, по образцу site-01/kran365) --- */
+
+/* карточный hover-полиш: тонкий акцентный верхний бар + лёгкий подъём + холодная тень —
+   корпоративно-минималистичный аналог офсетной тени site-01, без скруглений и без резкости */
+.box { position: relative; overflow: hidden; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+.box::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .22s ease; }
+a.box:hover, .box:hover { transform: translateY(-4px); box-shadow: 0 16px 32px -14px rgba(11, 28, 44, .22); border-color: var(--accent); }
+a.box:hover::before, .box:hover::before { transform: scaleX(1); }
+/* Волна 16: из этого файла удалены стили компонентов, снятых вместе со сменой
+   архетипа сайта, — бегущей строки, стат-бара, scroll-reveal, tilt-карточек,
+   3D-сцены hero, прогресс-рельса шагов, оглавления статьи и блока «Читайте
+   также». Компоненты удалены из app/components, поэтому правила стали мёртвым
+   кодом; палитра, типографика и рабочие компоненты не тронуты. */
+
+
+/* --- волна 10: focus-visible, scroll-reveal, trust-бар --- */
+
+/* единое акцентное кольцо по клавиатурному фокусу — раньше сайт-вайд не было (только .skip-link) */
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible,
+[tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+
+
+/* ================================================================================
+   ВОЛНА 12 — мобильная закреплённая CTA-панель, мобильное меню и правки аудита A11y
+   ================================================================================ */
+
+/* Цель skip-link получила tabIndex=-1 (чтобы фокус реально переносился), из-за чего
+   под правило `[tabindex]:focus-visible` волны 10 попадал контейнер во всю высоту
+   страницы — акцентная рамка вокруг всего контента читалась бы как сбой отрисовки.
+   Контейнер не является интерактивным контролом и в порядке табуляции не участвует,
+   поэтому индикатор фокуса на нём не требуется; подтверждение перехода пользователь
+   получает прокруткой к контенту и следующим Tab — он уже попадает внутрь main. */
+#main-content:focus, #main-content:focus-visible { outline: none; }
+
+/* --- Якорные переходы под липкой шапкой ---------------------------------------
+   Шапка .nav (73px, position: sticky) перекрывала верх секции при переходе по
+   якорю: с /#uslugi надпись «Услуги» уезжала под шапку (проверено: eyebrow.top = 50
+   при высоте шапки 73). Теперь цель якоря останавливается на 88px ниже верха окна.
+   :where() даёт нулевую специфичность — inline scroll-margin-top у заголовков
+   оглавления (TableOfContents, волна 11) продолжает выигрывать. */
+:where(section[id], article[id], div[id]) { scroll-margin-top: 88px; }
+
+/* --- Мобильная sticky CTA-панель ---------------------------------------------
+   Две обычные ссылки, Server Component, работает полностью без JS.
+   Видна только на мобильной ширине (≤760px) — ровно там, где скрыто меню шапки.
+   Тени — «мягкие корпоративные», в языке .box:hover сайта (та же холодная
+   rgba(11,28,44,…)), только направленные вверх; углы прямые, как везде на site-03. */
+.mcta { display: none; }
+
+@media (max-width: 760px) {
+  .mcta {
+    display: flex;
+    gap: 10px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90; /* выше контента и .nav(20), ниже .skip-link(100) */
+    background: rgba(255, 255, 255, .97);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -14px 30px -18px rgba(11, 28, 44, .28);
+    padding: 12px var(--pad) max(12px, env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Компенсация высоты панели: 1px border + 12px верхний паддинг + 48px кнопка
+     + нижний паддинг (safe-area) + 8px воздуха, чтобы футер не оказался под панелью. */
+  body {
+    padding-bottom: calc(61px + max(12px, env(safe-area-inset-bottom, 0px)) + 8px);
+  }
+}
+
+.mcta__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;   /* тап-таргет ≥44×44 с запасом */
+  min-width: 48px;
+  padding: 0 18px;
+  font-family: var(--sans);
+  font-size: .92rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  text-align: center;
+  border: 1px solid transparent;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+.mcta__btn--primary { flex: 1 1 auto; background: var(--accent); color: #fff; }
+.mcta__btn--primary:hover, .mcta__btn--primary:active { background: #164a70; }
+.mcta__btn--call { flex: 0 0 auto; background: #fff; color: var(--accent); border-color: var(--line-strong); }
+.mcta__btn--call:hover, .mcta__btn--call:active { border-color: var(--accent); background: var(--surface); }
+.mcta__btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+/* --- Мобильное меню шапки ------------------------------------------------------
+   До волны 12 на ≤760px .nav__links просто скрывались — навигация и телефон
+   в шапке были недоступны вообще. Нативный <details>/<summary>: работает без JS,
+   даёт aria-expanded из коробки, Enter/Space — штатно. */
+.navmenu { display: none; }
+
+@media (max-width: 760px) {
+  .nav__row { position: relative; }
+  .navmenu { display: block; }
+  .navmenu__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 4px;
+    cursor: pointer;
+    list-style: none;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .navmenu__toggle::-webkit-details-marker { display: none; }
+  .navmenu__bars { position: relative; width: 18px; height: 2px; background: var(--accent); flex-shrink: 0; }
+  .navmenu__bars::before, .navmenu__bars::after { content: ""; position: absolute; left: 0; width: 18px; height: 2px; background: var(--accent); }
+  .navmenu__bars::before { top: -6px; }
+  .navmenu__bars::after { top: 6px; }
+  .navmenu[open] .navmenu__bars { background: transparent; }
+  .navmenu[open] .navmenu__bars::before { top: 0; transform: rotate(45deg); }
+  .navmenu[open] .navmenu__bars::after { top: 0; transform: rotate(-45deg); }
+  .navmenu__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 18px 30px -20px rgba(11, 28, 44, .32);
+    padding: 6px var(--pad) 10px;
+  }
+  .navmenu__panel a {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 4px 0;
+    font-size: .95rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .navmenu__panel a:last-child { border-bottom: none; color: var(--accent); font-weight: 700; }
+}
+
+
+/* --- prefers-reduced-motion: сплошной сброс ------------------------------------
+   Сплошное правило оставлено сознательно: анимация раскрытия .faq__item p
+   (faq-reveal) точечного правила не имела, а !important нужен, чтобы перебить
+   scoped-специфичность styled-jsx в клиентских компонентах. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* ==============================================================================
+   ВОЛНА 16. Тендерно-закупочный словарь компонентов.
+   Сайт перестроен под чтение закупщиком: сначала условия и документы, потом
+   спецификация и прайс, контакт — в конце. Отсюда другой набор компонентов:
+   вместо карточек-плиток и визарда — таблицы условий, спецификаций и прайса,
+   перечни документов, этапы согласования и блок источников. Палитра и шрифт
+   не тронуты: различаться должна структура, а не цвет.
+   ============================================================================ */
+
+/* --- Оглавление документа: заменяет trust-bar на главной ----------------------
+   Волна 19: раньше это была строка чипов в одну линию (номер + текст через
+   ::before-counter). Теперь — язык оглавления официального документа (ГОСТ/
+   договор): пронумерованные пункты боксом-«клаузулой», тонкая разделительная
+   линия под каждым, две колонки на ширине от 760px. Номер по-прежнему из
+   CSS-counter — рассинхронизация с составом toc[] в page.tsx невозможна. */
+.doc-toc { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 18px 22px; }
+.doc-toc__eyebrow { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+.doc-toc__list { display: grid; grid-template-columns: 1fr; gap: 0; list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+@media (min-width: 760px) {
+  .doc-toc__list { grid-template-columns: 1fr 1fr; column-gap: 48px; }
+}
+.doc-toc__list li { counter-increment: toc; border-bottom: 1px solid var(--line); }
+.doc-toc__list li a { display: flex; align-items: center; gap: 14px; padding: 12px 2px; text-decoration: none; color: var(--ink); }
+.doc-toc__num { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 30px; padding: 3px 6px; border: 1px solid var(--line-strong); font-size: .72rem; font-weight: 800; letter-spacing: .03em; color: var(--accent); font-variant-numeric: tabular-nums; transition: border-color .16s ease; }
+.doc-toc__num::before { content: counter(toc, decimal-leading-zero); }
+.doc-toc__label { flex: 1 1 auto; font-size: .86rem; font-weight: 600; }
+.doc-toc__list li a::after { content: "→"; flex-shrink: 0; color: var(--line-strong); font-weight: 700; transition: transform .16s ease, color .16s ease; }
+.doc-toc__list li a:hover { color: var(--accent); }
+.doc-toc__list li a:hover .doc-toc__num { border-color: var(--accent); }
+.doc-toc__list li a:hover::after { color: var(--accent); transform: translateX(3px); }
+
+/* --- Таблицы документа: условия, спецификация, прайс -------------------------- */
+.dtable-scroll { overflow-x: auto; }
+.dtable { width: 100%; border-collapse: collapse; font-size: .9rem; background: #fff; }
+.dtable caption { text-align: left; font-size: .78rem; color: var(--muted); padding-bottom: 10px; }
+.dtable th, .dtable td { padding: 12px 16px; border: 1px solid var(--line); vertical-align: top; text-align: left; }
+.dtable thead th { background: var(--surface); font-size: .74rem; letter-spacing: .07em; text-transform: uppercase; color: var(--ink); font-weight: 800; }
+.dtable tbody th { font-weight: 700; background: #fff; }
+/* Фиксированная колонка параметра — только у таблиц «параметр → значение»
+   (без <thead>). У широких таблиц с шапкой ширину распределяет браузер,
+   иначе первая колонка съедала треть спецификации из шести столбцов. */
+.dtable:not(:has(thead)) tbody th { width: 34%; }
+.dtable tbody tr:nth-child(even) td, .dtable tbody tr:nth-child(even) th { background: #FBFCFD; }
+.dtable__num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dtable a { color: var(--accent); }
+
+/* --- Прайс: акцент на итоге смены -------------------------------------------- */
+.price-total { font-weight: 800; color: var(--accent); white-space: nowrap; }
+.price-note { margin-top: 16px; font-size: .85rem; color: var(--muted); max-width: 78ch; }
+.price-note + .price-note { margin-top: 8px; }
+
+/* --- Волна 19: hover на строках прайса ----------------------------------------
+   Мягкая холодная тень + подъём на 3px — тот же язык, что .box:hover сайта,
+   но без карточной рамки/скругления (корпоративный минимализм, не bento).
+   transform на <tr> создаёт собственный стековый контекст (per spec, transform
+   != none), поэтому тень поднятой строки не проваливается под соседей ниже. */
+#price .dtable tbody tr { transition: transform .16s ease, box-shadow .16s ease; }
+#price .dtable tbody tr:hover { transform: translateY(-3px); box-shadow: 0 16px 28px -16px rgba(11, 28, 44, .38); }
+#price .dtable tbody tr:hover td, #price .dtable tbody tr:hover th { background: #fff; border-color: var(--line-strong); }
+
+/* --- Что входит в смену и что нет -------------------------------------------- */
+.incl { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.incl__col { background: #fff; padding: 22px 24px; }
+.incl__title { font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.incl__list { margin: 14px 0 0; padding: 0; list-style: none; font-size: .9rem; }
+.incl__list li { position: relative; padding-left: 26px; }
+.incl__list li + li { margin-top: 10px; }
+.incl__list li::before { position: absolute; left: 0; top: -1px; font-weight: 800; }
+.incl__col--yes .incl__list li::before { content: "+"; color: var(--accent); }
+.incl__col--no .incl__list li::before { content: "—"; color: var(--muted); }
+@media (max-width: 720px) { .incl { grid-template-columns: 1fr; } }
+
+/* --- Перечень документов ------------------------------------------------------ */
+.doclist { counter-reset: doc; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.doclist li { counter-increment: doc; border-bottom: 1px solid var(--line); padding: 14px 0 14px 46px; position: relative; font-size: .93rem; }
+.doclist li::before { content: counter(doc, decimal-leading-zero); position: absolute; left: 0; top: 15px; font-size: .78rem; font-weight: 800; color: var(--accent); letter-spacing: .06em; }
+.doclist b { display: block; }
+.doclist span { color: var(--muted); font-size: .86rem; }
+.doclist a { color: var(--accent); }
+
+/* --- Этапы согласования: строки документа, а не карточки --------------------- */
+.stage { border-top: 2px solid var(--ink); }
+.stage__row { display: grid; grid-template-columns: 56px 1fr 210px; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.stage__num { font-size: 1.1rem; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+.stage__body h3 { font-size: .98rem; }
+.stage__body p { margin-top: 6px; color: var(--muted); font-size: .88rem; }
+.stage__term { font-size: .84rem; font-weight: 700; }
+.stage__term span { display: block; font-weight: 500; color: var(--muted); font-size: .8rem; margin-top: 4px; }
+@media (max-width: 760px) {
+  .stage__row { grid-template-columns: 40px 1fr; }
+  .stage__term { grid-column: 2; }
+}
+
+/* --- Блок источников ---------------------------------------------------------- */
+.sources { padding-block: 8px clamp(40px, 6vw, 72px); }
+.sources__title { font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sources__list { margin: 14px 0 0; padding-left: 20px; font-size: .84rem; color: var(--muted); max-width: 90ch; }
+.sources__list li + li { margin-top: 7px; }
+.sources__list a { color: var(--accent); }
+.sources__note { margin-top: 14px; font-size: .84rem; color: var(--muted); max-width: 90ch; border-left: 3px solid var(--line-strong); padding-left: 14px; }
+
+/* --- Честная оговорка по данным ----------------------------------------------- */
+.disclaimer { border-left: 3px solid var(--accent); background: var(--surface); padding: 14px 18px; font-size: .87rem; max-width: 80ch; }
+
+/* --- Форма запроса КП ---------------------------------------------------------- */
+.kp-form { max-width: 760px; }
+.kp-form__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.kp-form__field { display: grid; gap: 6px; }
+.kp-form__field--wide { grid-column: 1 / -1; }
+.kp-form__field label { font-size: .8rem; font-weight: 700; }
+.kp-form__req { color: var(--muted); font-weight: 500; }
+.kp-form__hint-inline { color: var(--muted); font-weight: 500; }
+.kp-form input, .kp-form select, .kp-form textarea {
+  background: #fff; border: 1px solid var(--line-strong); color: var(--ink);
+  padding: 12px 14px; font-family: inherit; font-size: .95rem; min-height: 46px; width: 100%;
+}
+.kp-form textarea { min-height: 88px; resize: vertical; }
+.kp-form input:hover, .kp-form select:hover, .kp-form textarea:hover { border-color: var(--accent); }
+.kp-form [aria-invalid="true"] { border-color: var(--danger); border-width: 2px; }
+.kp-form .btn { margin-top: 18px; }
+.kp-form__hint { margin-top: 16px; font-size: .85rem; color: var(--muted); max-width: 72ch; }
+.kp-form__status:empty { display: none; }
+.kp-form__status { margin-top: 16px; font-size: .88rem; line-height: 1.5; padding: 12px 14px; background: var(--surface); border-left: 3px solid var(--accent); }
+.kp-form__status--error { border-left-color: var(--danger); }
+.kp-form__status a { color: var(--accent); font-weight: 700; }
+@media (max-width: 640px) { .kp-form__grid { grid-template-columns: 1fr; } }
+
+/* --- Кнопка печати ------------------------------------------------------------- */
+.print-btn { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: var(--ink); border: 1px solid var(--line-strong); font-family: inherit; font-size: .84rem; font-weight: 700; padding: 10px 16px; min-height: 44px; cursor: pointer; }
+.print-btn:hover { border-color: var(--accent); color: var(--accent); }
+.print-btn svg { width: 17px; height: 17px; }
+
+/* ==============================================================================
+   ВОЛНА 19. Восстановление визуального слоя в языке делового документа.
+   Структура Волны 16 (doc-toc + секции-таблицы) не тронута — добавлены:
+   шапка документа с честными метаданными (doc-meta), hero-чертёж рядом со
+   спецификацией (spec-illustration, см. компонент) и hover прайса (см. выше,
+   у блока «Прайс»). Палитра и токены прежние.
+   ============================================================================== */
+
+/* --- Шапка первого экрана: текст + метаданные документа рядом ----------------- */
+.hero__row { display: flex; gap: 32px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.hero__main { flex: 1 1 380px; min-width: 0; }
+
+/* --- Метаданные документа: «как в верхнем углу корпоративной PDF-спецификации» */
+.doc-meta { flex: 1 1 240px; max-width: 300px; border: 1px solid var(--line-strong); background: var(--surface); padding: 18px 20px; font-size: .82rem; }
+.doc-meta__eyebrow { font-size: .7rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.doc-meta__date { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.doc-meta__date span { color: var(--muted); font-size: .76rem; }
+.doc-meta__date strong { font-size: 1rem; font-weight: 800; color: var(--ink); }
+.doc-meta__stats { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.doc-meta__stat { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.doc-meta__stat dt { margin: 0; color: var(--muted); font-weight: 500; }
+.doc-meta__stat dd { margin: 0; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 640px) { .doc-meta { max-width: none; } }
+
+/* --- Спецификация: заголовок раздела + чертёж рядом ---------------------------- */
+.section-head-row { display: flex; gap: 32px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; margin-bottom: clamp(28px, 4vw, 40px); }
+.section-head-row .section-head { flex: 1 1 380px; margin-bottom: 0; }
+
+/* --- Чертёж-иллюстрация: SVG-параллакс от курсора/скролла (см. SpecIllustration.tsx) */
+.spec-illustration { flex: 1 1 240px; max-width: min(300px, 100%); align-self: flex-start; }
+.spec-illustration svg { display: block; width: 100%; height: auto; overflow: visible; }
+.spec-illustration__bg, .spec-illustration__fg { will-change: transform; }
+@media (max-width: 640px) { .spec-illustration { max-width: 220px; margin-inline: auto; } }
+
+/* ==============================================================================
+   ВОЛНА 27. Технический чертёж модели парка (ParkModelArt.tsx) — по одному
+   на каждую из 5 страниц /park/*. Тот же язык, что у .spec-illustration выше
+   (рамка, угловые метки, параллакс, токены), но полноширинный блок с реальными
+   размерными подписями — поэтому своя обёртка: горизонтальный скролл при
+   нехватке ширины (тот же приём, что у .dtable-scroll), а не сжатие текста.
+   ============================================================================== */
+.model-art {
+  margin: 4px 0 8px;
+  overflow-x: auto;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  padding: clamp(14px, 2.4vw, 22px);
+}
+.model-art__svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.model-art__bg, .model-art__fg { will-change: transform; }
+
+/* --- Печать: страница должна лечь в PDF как коммерческий документ -------------
+   Убираем навигацию, мобильную CTA-панель, формы и кнопку печати; раскрываем
+   адреса ссылок; запрещаем разрыв строк таблиц между страницами. */
+@media print {
+  .nav, .footer, .mcta, .print-hide, .doc-toc, .skip-link, .crumbs { display: none !important; }
+  body { color: #000; font-size: 11pt; }
+  .wrap { max-width: none; padding-inline: 0; }
+  .section { padding-block: 12pt; }
+  .dtable { font-size: 9.5pt; }
+  .dtable th, .dtable td { padding: 5pt 7pt; }
+  .dtable tr, .stage__row, .incl { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+  .sources__list a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8pt; word-break: break-all; }
+}

@@ -1,0 +1,274 @@
+:root {
+  --bg: #060B14;
+  --surface: #0C1826;
+  --ink: #EAF3FA;
+  --muted: #6C8AA6;
+  --line: #16283C;
+  /* Волна 12 (аудит доступности, WCAG 1.4.11 «Non-text contrast»): --line даёт лишь
+     1.32:1 к --bg и 1.19:1 к --surface — этого хватает декоративной рамке карточки, но
+     НЕ хватает границе интерактивного элемента (поля ввода, клетки матрицы), для
+     которой нужно ≥3:1. --line-strong — тот же холодный стальной оттенок, 3.74:1 к --bg
+     и 3.40:1 к --surface. Применяется ТОЛЬКО к границам управляющих элементов, чтобы
+     плоский «техпаспортный» вид карточек остался прежним. */
+  --line-strong: #456F99;
+  /* Разделение цветов жёсткое и не обсуждается:
+       --accent — навигация, выбор, CTA;
+       --warn   — ТОЛЬКО температурные предупреждения.
+     Смешивать нельзя: если оранжевым начать красить кнопки, температурное
+     предупреждение перестанет читаться как предупреждение. */
+  --accent: #3FD0E8;
+  --warn: #FF7A3D;
+  --maxw: 1160px;
+  --pad: clamp(18px, 5vw, 60px);
+  --sans: 'Golos Text', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
+a { color: inherit; }
+h1, h2, h3 { margin: 0; font-family: var(--sans); font-weight: 900; line-height: 1.15; }
+p { margin: 0; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding-inline: var(--pad); }
+.box { background: var(--surface); border: 1px solid var(--line); }
+.section { padding-block: clamp(44px, 6vw, 84px); }
+.section-head { max-width: 760px; margin-bottom: clamp(28px, 4vw, 40px); }
+.eyebrow { color: var(--accent); font-weight: 700; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
+.section-head h1 { font-size: clamp(1.5rem, 3.4vw, 2.3rem); margin-top: 10px; }
+.section-head h2 { font-size: clamp(1.5rem, 3.2vw, 2.2rem); margin-top: 10px; }
+.section-head p { margin-top: 14px; color: var(--muted); font-size: 1rem; max-width: 64ch; }
+.prose { max-width: 74ch; }
+.prose p + p, .prose h3 + p, .prose ul + p, .prose p + h3, .prose p + ul { margin-top: 18px; }
+.prose ul { margin: 0; padding-left: 22px; }
+.prose li + li { margin-top: 8px; }
+.prose p, .prose li { color: #C6D6E3; font-weight: 400; }
+/* Волна 16: подзаголовки внутри .prose встречаются теперь на большинстве страниц —
+   раздел режима работ построен на них. Единое правило вместо inline-стилей на каждом h2. */
+.prose h2 { font-size: clamp(1.15rem, 2.2vw, 1.4rem); margin: 34px 0 14px; }
+.prose > h2:first-child { margin-top: 0; }
+.prose a { color: var(--accent); }
+.btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #060B14; font-weight: 700; padding: 13px 24px; border: none; cursor: pointer; font-family: var(--sans); font-size: .92rem; text-decoration: none; }
+.btn:hover { background: #6DE0F2; }
+.crumbs { font-size: .8rem; color: var(--muted); padding-block: 18px; display: flex; gap: 6px; flex-wrap: wrap; text-transform: uppercase; letter-spacing: .04em; }
+.crumbs a { text-decoration: none; }
+.crumbs a:hover { color: var(--accent); }
+/* Волна 12: отступы 16px переехали с .faq__item на сам <summary> — раньше кликабельной
+   была только строка текста высотой 28px, а 16px сверху и снизу принадлежали контейнеру
+   и на нажатие не отзывались. Визуальная высота закрытого пункта не изменилась (60px),
+   но тап-цель выросла с 28px до 60px. */
+.faq__item { border-bottom: 1px solid var(--line); }
+.faq__item summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; min-height: 44px; }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary::after {
+  content: "+";
+  flex-shrink: 0;
+  width: 24px; height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font-weight: 900;
+  font-size: .95rem;
+  line-height: 1;
+  transition: background-color .16s ease, color .16s ease;
+}
+.faq__item[open] summary::after { content: "−"; background-color: var(--accent); color: var(--bg); }
+.faq__item p { margin-top: 0; padding-bottom: 16px; color: var(--muted); font-size: .9rem; font-weight: 400; animation: faq-reveal .16s ease; }
+@keyframes faq-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.nav { position: sticky; top: 0; z-index: 20; background: rgba(6,11,20,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.nav__row { display: flex; justify-content: space-between; align-items: center; height: 72px; max-width: var(--maxw); margin: 0 auto; padding-inline: var(--pad); }
+.brand { font-size: 1.05rem; text-decoration: none; font-weight: 900; letter-spacing: .02em; }
+.brand span { color: var(--accent); }
+.nav__links { display: flex; gap: 20px; font-size: .84rem; font-weight: 700; }
+.nav__links a { text-decoration: none; }
+.nav__links a:hover { color: var(--accent); }
+.nav__links a[aria-current='page'] { color: var(--accent); }
+/* Пункт раздела, внутри которого мы сейчас находимся: подчёркнут, но не окрашен —
+   отличается и от обычного пункта, и от текущей страницы. Цвет не единственный
+   носитель смысла (WCAG 1.4.1). */
+.nav__links a.is-section, .nav__menu-panel a.is-section { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; text-decoration-color: var(--accent); }
+.footer { border-top: 1px solid var(--line); padding-block: 28px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: .84rem; }
+@media (max-width: 900px) { .nav__links { display: none; } }
+
+/* --- полировка: design-code.md явно требует «без теней и градиентов», «мороз не терпит
+   мягких углов». Полировка через плоское циан-кольцо и физический подъём пластины,
+   без блюра и парения. */
+/* Подъём и циан-кольцо только у ССЫЛОК-карточек: после волны 16 карточка статьи на
+   хабе блога перестала быть ссылкой целиком (внутри у неё список и отдельная ссылка),
+   и hover-эффект на некликабельном блоке был бы ложной аффордансой. */
+.box { transition: border-color .14s ease, box-shadow .14s ease, transform .14s ease; }
+a.box:hover { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) {
+  .box, a.box:hover { transition: none; transform: none; }
+  /* Волна 12: раскрытие ответа FAQ анимировалось всегда — единственная анимация сайта,
+     которую настройка «уменьшить движение» не выключала. */
+  .faq__item p { animation: none; }
+  .faq__item summary::after { transition: none; }
+}
+
+/* Волна 10 — :focus-visible: та же плоская циан-рамка без скруглений, что и hover, только
+   толще (3px) и с отступом — клавиатурный фокус должен читаться мгновенно, отдельно от мыши */
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.skip-link:focus-visible { outline-offset: -2px; }
+
+/* ============================================================================
+   Волна 16 — компонентный словарь после структурного расхождения.
+   Снято целиком (вместе с разметкой, которая их использовала):
+     .trust-bar, .stat-bar  — две «полосы доверия» сетевого каркаса главной;
+     .marquee*              — бегущая строка;
+     .hero__scene           — hero-иллюстрация с параллаксом;
+     .steps / .step         — секция «как работаем» с шагами 01–04;
+     .uslugi-grid / .uslugi-card, .geo-grid / .geo-item — сетки карточек услуг и городов;
+     .keysy-grid / .keysy-card, .card-icon — раздел «примеры задач» и его иконки;
+     .reveal                — scroll-reveal главной (единственная страница, где он стоял).
+   Добавлено: .index (реестр разделов) и .tbl (обёртка широкой таблицы).
+   ============================================================================ */
+
+/* Реестр разделов — нумерованные строки во всю ширину вместо сетки карточек:
+   оглавление технического документа, а не витрина. Используется на главной и
+   на хабах трёх разделов. */
+.index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.index li { border-bottom: 1px solid var(--line); }
+.index__row {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr) 28px; align-items: start;
+  gap: 14px; padding: 18px 4px; text-decoration: none;
+  transition: background-color .14s ease;
+}
+.index__row:hover { background: var(--surface); }
+/* Волна 19: номер строки — плоский «штамп»-бейдж (та же 2px-рамка без скруглений, что
+   у иконки FAQ), а не голая цифра. При hover рамка и «свечение» становятся --accent —
+   не блюр, а тот же плоский двойной циан-контур, что у a.box:hover (design-code запрещает
+   тени/градиенты). Даёт разделам визуальную иерархию номеров на всех страницах, где
+   переиспользуется .index: главная, /rezhim-rabot/, /ispolneniya/, /logistika/. */
+.index__no {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px;
+  border: 2px solid var(--line-strong);
+  font-size: 1rem; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums;
+  transition: border-color .14s ease, box-shadow .14s ease;
+}
+.index__row:hover .index__no { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.index__title { display: block; font-weight: 900; font-size: 1.02rem; }
+.index__note { display: block; margin-top: 6px; color: var(--muted); font-size: .86rem; font-weight: 400; line-height: 1.5; max-width: 70ch; }
+.index__go { color: var(--accent); font-weight: 900; justify-self: end; }
+.index__row:hover .index__title { color: var(--accent); }
+@media (max-width: 520px) {
+  .index__row { grid-template-columns: 40px minmax(0, 1fr); align-items: center; }
+  .index__go { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .index__row, .index__no { transition: none; }
+}
+
+/* Широкая таблица: прокручивается внутри своего контейнера, страница горизонтально
+   не едет ни на одном экране. */
+.tbl { margin: 22px 0; overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+.tbl__table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: .88rem; }
+.tbl__caption { caption-side: bottom; text-align: left; padding: 12px 16px; color: var(--muted); font-size: .78rem; line-height: 1.45; border-top: 1px solid var(--line); }
+.tbl__table th, .tbl__table td { padding: 11px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+.tbl__table thead th { color: var(--accent); font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; white-space: nowrap; }
+.tbl__table tbody th { color: var(--ink); font-weight: 700; }
+.tbl__table tbody td { color: #C6D6E3; font-weight: 400; font-variant-numeric: tabular-nums; }
+.tbl__table tbody tr:last-child th, .tbl__table tbody tr:last-child td { border-bottom: none; }
+
+/* доступность: визуально скрытый, но доступный скринридеру текст */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* доступность: skip-link для клавиатурной навигации — скрыт за экраном, проявляется по фокусу */
+/* max-width: в фокусе ссылка встаёт на left:8px и при своей ширине 330px вылезала бы за
+   320px-экран — узкая ширина viewport'а это норма по WCAG 1.4.10 */
+.skip-link { position: absolute; left: -9999px; top: 0; z-index: 100; max-width: calc(100% - 16px); background: var(--accent); color: var(--bg); padding: 12px 20px; font-weight: 700; text-decoration: none; }
+.skip-link:focus { left: 8px; top: 8px; }
+/* Цель skip-ссылки — контейнер, не интерактивный элемент. tabindex="-1" в разметке (см.
+   +layout.svelte) делает его программно фокусируемым: иначе фокус после активации ссылки
+   остаётся на самой ссылке, и следующий Tab уводит обратно в шапку — WCAG 2.4.1 фактически
+   не выполняется. Рамку фокуса на нём не рисуем: это не управляющий элемент, обводка на всю
+   страницу дезориентирует. Волна 29: найдено при a11y-аудите — tabindex у #main-content
+   отсутствовал (в отличие от уже проверенного site-06). */
+#main-content:focus { outline: none; }
+
+/* ============================================================================
+   Волна 12 — мобильная CTA-панель + аудит доступности
+   ============================================================================ */
+
+/* WCAG 2.4.7: у .btn заливка = --accent, поэтому общий циан-контур фокуса сливается с
+   самой кнопкой. Ледяной --ink на тёмном фоне даёт 17.55:1 и читается мгновенно. */
+.btn:focus-visible { outline-color: var(--ink); }
+
+/* Якорная цель не должна уезжать под sticky-шапку (72px строки + запас). */
+[id] { scroll-margin-top: 88px; }
+
+/* --- Мобильная закреплённая CTA-панель ------------------------------------
+   Две ОБЫЧНЫЕ ссылки (<a href="#order"> и <a href="tel:...">) — работает без JS.
+   По умолчанию display:none, показывается только на ≤760px. Тап-таргеты 48px. */
+.cta-bar { display: none; }
+.cta-bar__btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 14px;
+  /* min-width: 0 — у грид-элемента по умолчанию min-width:auto, и при длинной подписи
+     или крупном системном шрифте кнопка раздула бы fr-трек и вытолкнула панель за
+     пределы экрана (WCAG 1.4.10 «Reflow»). */
+  min-width: 0;
+  font-family: var(--sans); font-weight: 700; font-size: .92rem; line-height: 1.2;
+  text-decoration: none; text-align: center; border: 1px solid transparent;
+}
+@media (max-width: 400px) {
+  .cta-bar { gap: 8px; padding-inline: 10px; }
+  .cta-bar__btn { font-size: .84rem; padding: 0 8px; gap: 6px; }
+}
+/* --accent на #060B14 → 10.70:1; текст цвета фона на заливке --accent → те же 10.70:1 */
+.cta-bar__btn--order { background: var(--accent); color: #060B14; }
+.cta-bar__btn--call { background: transparent; color: var(--accent); border-color: var(--accent); }
+.cta-bar__btn--order:focus-visible { outline-color: var(--ink); }
+.cta-bar__icon { flex-shrink: 0; display: block; }
+
+@media (max-width: 760px) {
+  .cta-bar {
+    display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: var(--surface); border-top: 1px solid var(--line);
+    padding: 10px 12px;
+    /* iOS safe-area: не меньше 12px, но уходим из-под «домашней полосы», если она есть */
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+  /* Компенсация: футер (и вообще низ страницы) не должен уезжать под панель. */
+  body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  /* Фокус, ушедший к нижней кромке экрана, не должен оказаться под закреплённой панелью. */
+  html { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-bar, .cta-bar__btn { transition: none; animation: none; }
+}
+
+/* --- Мобильное меню (WCAG 2.4.5): нативный <details> — работает без JS,
+   доступен с клавиатуры, корректно скрывается из дерева доступности в закрытом
+   состоянии. Точка переключения — 900px: после волны 16 пунктов меню стало больше,
+   и на 760–900px десктопная строка навигации переставала помещаться. */
+.nav__menu { display: none; }
+.nav__menu > summary {
+  list-style: none; cursor: pointer;
+  min-height: 44px; min-width: 44px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 0 14px; border: 1px solid var(--accent); color: var(--accent);
+  font-weight: 700; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase;
+}
+.nav__menu > summary::-webkit-details-marker { display: none; }
+.nav__menu > summary::after { content: '+'; font-size: 1.15rem; font-weight: 900; line-height: 1; }
+.nav__menu[open] > summary::after { content: '−'; }
+.nav__menu-panel {
+  position: absolute; left: 0; right: 0; top: 100%; z-index: 30;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+  padding: 0 var(--pad) 12px;
+  max-height: calc(100dvh - 72px - 96px); overflow-y: auto;
+}
+.nav__menu-panel a {
+  display: flex; align-items: center; min-height: 48px;
+  padding: 6px 0; border-top: 1px solid var(--line);
+  text-decoration: none; font-weight: 700; font-size: .95rem;
+}
+.nav__menu-panel a:hover { color: var(--accent); }
+.nav__menu-panel a[aria-current='page'] { color: var(--accent); }
+@media (max-width: 900px) { .nav__menu { display: block; } }

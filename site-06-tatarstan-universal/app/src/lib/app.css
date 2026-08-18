@@ -1,0 +1,130 @@
+:root {
+  --bg: #0F1512;
+  --ink: #E8ECE9;
+  --accent: #3ECF8E;
+  --muted: #7C8A82;
+  --line: #24312A;
+  /* --line-strong — граница для ИНТЕРАКТИВНЫХ элементов (поля формы, кнопки-опции).
+     WCAG 2.1 AA 1.4.11 Non-text contrast требует ≥3:1 для границ, по которым элемент
+     опознаётся как управляющий. Замерено: 3.54:1 на --bg, 3.29:1 на --surface.
+     --line (1.36:1) остаётся для декоративных рамок карточек и сетки — они не несут
+     функции опознавания элемента и под 1.4.11 не подпадают. */
+  --line-strong: #5A7264;
+  --surface: #161D19;
+  --maxw: 1160px;
+  --pad: clamp(18px, 5vw, 60px);
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --sans: 'IBM Plex Sans', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 42px 42px;
+  background-position: -1px -1px;
+  color: var(--ink); font-family: var(--sans); line-height: 1.6;
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.btn:focus-visible { outline-offset: 3px; }
+.dw__opt:focus-visible { outline-offset: 2px; }
+h1, h2, h3 { margin: 0; font-family: var(--mono); font-weight: 700; line-height: 1.2; }
+/* Заголовки набраны моноширинным шрифтом, а тематика даёт очень длинные слова
+   («Взрывопожароопасная», «газораспределения»). При h1 в 2em такое слово на экране 375px
+   не помещается в строку и даёт горизонтальную прокрутку всей страницы (замерено: 384px
+   против вьюпорта 375). Ограничиваем кегль по ширине вьюпорта и разрешаем перенос внутри
+   слова — это страховка на будущие заголовки, а не разовая заплатка. */
+h1 { font-size: clamp(1.45rem, 4.4vw, 2.1rem); }
+h1, h2, h3 { overflow-wrap: break-word; }
+p { margin: 0; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding-inline: var(--pad); }
+.box { background: var(--surface); border: 1px solid var(--line); }
+.section { padding-block: clamp(44px, 6vw, 84px); }
+.section-head { max-width: 760px; margin-bottom: clamp(28px, 4vw, 40px); }
+.eyebrow { color: var(--accent); font-weight: 700; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; font-family: var(--mono); }
+.section-head h2 { font-size: clamp(1.5rem, 3.2vw, 2.2rem); margin-top: 10px; }
+.section-head p { margin-top: 14px; color: var(--muted); font-size: 1rem; max-width: 64ch; }
+.prose { max-width: 74ch; }
+.prose p + p, .prose h3 + p, .prose ul + p, .prose p + h3, .prose p + ul { margin-top: 18px; }
+.prose ul { margin: 0; padding-left: 22px; }
+.prose li + li { margin-top: 8px; }
+.prose p, .prose li { color: #C7D0CA; }
+.btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #0F1512; font-weight: 700; padding: 13px 24px; border: none; cursor: pointer; font-family: var(--mono); font-size: .92rem; text-decoration: none; }
+.btn:hover { background: #5be0a5; }
+.crumbs { font-size: .8rem; color: var(--muted); padding-block: 18px; display: flex; gap: 6px; flex-wrap: wrap; font-family: var(--mono); }
+.crumbs a { text-decoration: none; }
+.crumbs a:hover { color: var(--accent); }
+.faq__item { border-bottom: 1px solid var(--line); padding: 16px 0; }
+/* min-height 44px — кликабельная зона вопроса FAQ по WCAG 2.5.5; без неё цель ≈24px */
+.faq__item summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 44px; }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary::after { content: ">"; font-family: var(--mono); font-size: 1.1rem; font-weight: 700; color: var(--accent); flex-shrink: 0; transition: transform .18s ease; }
+.faq__item[open] summary::after { transform: rotate(90deg); }
+.faq__item p { margin-top: 10px; color: var(--muted); font-size: .9rem; animation: faq-reveal .16s ease; }
+@keyframes faq-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.nav { position: sticky; top: 0; z-index: 20; background: rgba(15,21,18,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.nav__row { display: flex; justify-content: space-between; align-items: center; height: 70px; max-width: var(--maxw); margin: 0 auto; padding-inline: var(--pad); }
+.brand { font-family: var(--mono); font-size: 1rem; text-decoration: none; font-weight: 700; }
+.brand span { color: var(--accent); }
+.nav__links { display: flex; gap: 22px; font-size: .86rem; font-weight: 600; font-family: var(--mono); }
+.nav__links a { text-decoration: none; }
+.nav__links a:hover { color: var(--accent); }
+.footer { border-top: 1px solid var(--line); padding-block: 28px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: .84rem; font-family: var(--mono); }
+@media (max-width: 760px) { .nav__links { display: none; } }
+
+/* Волна 16 (структурное расхождение). Отсюда удалён компонентный словарь, общий у сети:
+   карточки-кейсы (.keysy-*), плашки цифр (.stat-bar), бегущая строка (.marquee), 3D-наклон
+   с бликом (.tilt / .tilt-glare), «прожектор» за секциями (.section--lit) и иконка-выноска
+   (.card-icon). Их место занял словарь документа: нумерованные строки требований (Reqs.svelte),
+   пары «свойство → значение» (Pairs.svelte), реестровые списки объектов и форм. Вместе с этими
+   правилами из сборки ушли модули tilt.ts, countUp.ts и motion.ts — они больше ничем не
+   использовались, и JavaScript главной сократился до одного обработчика формы. */
+
+/* Волна 19: убран сетевой hover-язык .box (кольцо + мягкое свечение box-shadow) —
+   на этом сайте card-hover теперь терминальный маркер «>» перед активным пунктом
+   (.kind/.links/.cities в src/routes/+page.svelte), а не тень. Класс .box в разметке
+   не встречается — только базовый примитив фон+рамка (строка выше) остаётся утилитой. */
+
+/* scroll-reveal — прогрессивное улучшение: без JS или при prefers-reduced-motion всё видно сразу
+   (класс .js-reveal добавляется только из onMount, если движение разрешено пользователем) */
+:root.js-reveal .section:not(.is-visible) { opacity: 0; transform: translateY(18px); }
+:root.js-reveal .section.is-visible { opacity: 1; transform: translateY(0); }
+.section { transition: opacity .55s ease, transform .55s ease; }
+@media (prefers-reduced-motion: reduce) {
+  :root.js-reveal .section:not(.is-visible) { opacity: 1; transform: none; }
+  .section { transition: none; }
+}
+
+/* доступность — визуально скрытые, но доступные для скринридеров подписи полей */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.skip-link { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--accent); color: var(--bg); padding: 12px 20px; font-weight: 700; text-decoration: none; font-family: var(--mono); }
+.skip-link:focus { left: 8px; top: 8px; }
+/* Цель skip-ссылки — контейнер, не интерактивный элемент. tabindex="-1" в разметке делает его
+   программно фокусируемым (иначе в части браузеров/скринридеров фокус остаётся на ссылке и
+   следующий Tab уводит обратно в шапку — WCAG 2.4.1 фактически не выполняется). Рамку фокуса на
+   нём не рисуем: это не управляющий элемент, обводка на всю страницу дезориентирует. */
+#main-content:focus { outline: none; }
+
+/* --- доступность: уважение prefers-reduced-motion во ВСЕХ анимациях сайта ---
+   Пользователь с вестибулярными нарушениями (WCAG 2.3.3 / 2.2.2) не должен видеть ни сдвигов,
+   ни всплытий. Цвет и рамка при hover остаются — это не движение. */
+@media (prefers-reduced-motion: reduce) {
+  .faq__item p { animation: none; }
+  .faq__item summary::after { transition: none; }
+}
+
+/* Декоративные псевдо-элементы (маркеры «>», «+», нумерация оглавления) не должны попадать в
+   озвучку скринридера: VoiceOver читает content псевдо-элементов дословно («больше чем»).
+   Синтаксис content: "x" / "" задаёт пустую альтернативу. @supports — чтобы в браузере без
+   поддержки альт-текста маркер не пропал совсем. */
+@supports (content: "x" / "y") {
+  .faq__item summary::after { content: ">" / ""; }
+}
+
+/* Мобильная CTA-панель фиксирована снизу — она перекрывает низ страницы. Компенсируем отступом
+   у футера (последний блок на каждой странице), чтобы контент не уходил под панель.
+   Высота панели: 12px паддинг сверху + 48px кнопка + safe-area снизу + 1px рамка. */
+@media (max-width: 760px) {
+  .footer { padding-bottom: 92px; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+}

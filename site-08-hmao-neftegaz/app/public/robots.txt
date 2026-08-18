@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://site-08-hmao-neftegaz.example/sitemap.xml
